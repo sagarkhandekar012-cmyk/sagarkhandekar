@@ -7,6 +7,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from dotenv import load_dotenv
 import requests
+from brevo_contact import contact_api, credentials_ready, validate_fields, send_message
 
 load_dotenv()
 app = Flask(__name__)
@@ -14,6 +15,8 @@ app.config.update(SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
     MAX_CONTENT_LENGTH=16384, SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true")
 limiter = Limiter(get_remote_address, app=app, storage_uri="memory://", default_limits=[])
+app.register_blueprint(contact_api)
+limiter.limit("30 per hour; 100 per day", key_func=lambda: "portfolio-global", methods=["POST"])(app.view_functions["contact_api.submit"])
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 GITHUB = "https://github.com/sagarkhandekar012-cmyk"
 SKILLS = {
@@ -34,7 +37,7 @@ PROJECTS = [
 def home():
     session.setdefault("csrf", secrets.token_urlsafe(32))
     return render_template("index.html", skills=SKILLS, projects=PROJECTS, github=GITHUB,
-        email=os.getenv("PUBLIC_EMAIL", ""), contact_ready=bool(os.getenv("WEB3FORMS_ACCESS_KEY")),
+        email=os.getenv("PUBLIC_EMAIL", ""), contact_ready=credentials_ready() and os.getenv("RENDER") != "true",
         csrf=session["csrf"])
 
 @app.post("/contact")
@@ -52,15 +55,10 @@ def contact():
             and 1 <= len(subject) <= 150 and 10 <= len(message) <= 3000
             and not any(c in email+subject+name for c in "\r\n")):
         return finish("Please enter valid details and a message of 10–3000 characters.")
-    key = os.getenv("WEB3FORMS_ACCESS_KEY")
-    if not key:
-        return finish("The contact form is not configured yet. Please use direct email or GitHub.")
+    if not credentials_ready() or os.getenv("RENDER") == "true":
+        return finish("Please use the public portfolio contact form or direct email.")
     try:
-        response = requests.post("https://api.web3forms.com/submit", json={
-            "access_key": key, "name": name, "email": email, "subject": "Portfolio: " + subject,
-            "message": message, "from_name": "Portfolio contact", "botcheck": ""
-        }, timeout=12)
-        if response.ok and response.json().get("success") is True:
+        if send_message((name, email, subject, message)):
             return finish("Your message has been submitted. Thank you!", "success")
     except (requests.RequestException, ValueError):
         pass

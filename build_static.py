@@ -1,8 +1,8 @@
-"""Render the Flask portfolio to static files for GitHub Pages."""
+"""Build the static portfolio without exposing any private credentials."""
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 import shutil
-
 from flask import render_template
 from app import app, GITHUB
 
@@ -11,13 +11,15 @@ ROOT = Path(__file__).resolve().parent
 def build(destination=None):
     destination = Path(destination) if destination else ROOT / "dist"
     destination.mkdir(parents=True, exist_ok=True)
-    form_key = os.getenv("PUBLIC_WEB3FORMS_KEY", "").strip()
-    email = os.getenv("PUBLIC_EMAIL", "").strip()
+    endpoint = os.getenv("PUBLIC_CONTACT_ENDPOINT", "").strip()
+    sitekey = os.getenv("PUBLIC_TURNSTILE_SITEKEY", "").strip()
+    url = urlsplit(endpoint)
+    ready = bool(url.scheme == "https" and url.hostname and not url.username and not url.password and url.path == "/api/contact" and not url.query and not url.fragment and sitekey)
     with app.test_request_context("/"):
-        html = render_template("index.html", github=GITHUB, email=email,
-                               contact_ready=bool(form_key), static_mode=True,
-                               public_form_key=form_key)
-    # Relative paths work under the GitHub Pages repository subdirectory.
+        html = render_template("index.html", github=GITHUB,
+            email=os.getenv("PUBLIC_EMAIL", ""), contact_ready=ready,
+            static_mode=True, contact_endpoint=endpoint if ready else "#contact",
+            turnstile_sitekey=sitekey if ready else "")
     html = html.replace('href="/static/', 'href="./static/')
     (destination / "index.html").write_text(html, encoding="utf-8")
     shutil.copytree(ROOT / "static", destination / "static", dirs_exist_ok=True)

@@ -24,7 +24,8 @@ jobs:
         run: python build_static.py
         env:
           PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL || 'sagarkhandekar012@gmail.com' }}
-          PUBLIC_WEB3FORMS_KEY: ${{ vars.PUBLIC_WEB3FORMS_KEY }}
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
       - uses: actions/configure-pages@v5
         with:
           enablement: true

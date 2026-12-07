@@ -32,23 +32,23 @@ class PortfolioTests(unittest.TestCase):
         response = self.client.post("/contact", data=self.payload(email="invalid"), follow_redirects=True)
         self.assertIn(b"Please enter valid details", response.data)
 
-    @patch("app.requests.post")
-    @patch.dict("os.environ", {"WEB3FORMS_ACCESS_KEY": "fake-test-key"})
+    @patch("brevo_contact.requests.post")
+    @patch.dict("os.environ", {"BREVO_API_KEY": "fake-test-key", "BREVO_SENDER_EMAIL": "sender@example.com", "BREVO_RECIPIENT_EMAIL": "owner@example.com", "RENDER": ""})
     def test_success(self, post):
-        post.return_value = Mock(ok=True)
+        post.return_value = Mock(status_code=201)
         post.return_value.json.return_value = {"success": True}
         response = self.client.post("/contact", data=self.payload(), follow_redirects=True)
         self.assertIn(b"Your message has been submitted", response.data)
         post.assert_called_once()
 
-    @patch("app.requests.post")
-    @patch.dict("os.environ", {"WEB3FORMS_ACCESS_KEY": "fake-test-key"})
+    @patch("brevo_contact.requests.post")
+    @patch.dict("os.environ", {"BREVO_API_KEY": "fake-test-key", "BREVO_SENDER_EMAIL": "sender@example.com", "BREVO_RECIPIENT_EMAIL": "owner@example.com", "RENDER": ""})
     def test_provider_failure(self, post):
-        post.return_value = Mock(ok=False)
+        post.return_value = Mock(status_code=400)
         response = self.client.post("/contact", data=self.payload(), follow_redirects=True)
         self.assertIn(b"Message could not be submitted", response.data)
 
-    @patch("app.requests.post")
+    @patch("brevo_contact.requests.post")
     def test_honeypot(self, post):
         self.client.post("/contact", data=self.payload(website="spam"))
         post.assert_not_called()
