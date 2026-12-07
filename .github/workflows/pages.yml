@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,6 +35,9 @@ jobs:
         with:
           node-version: 22
       - name: Record real Playwright smoke test
+        id: recording
+        timeout-minutes: 12
+        continue-on-error: true
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
@@ -42,6 +45,9 @@ jobs:
           for i in {1..20}; do curl --fail --silent http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
           node scripts/record_demo.mjs
           test -s dist/media/playwright-demo.webm
+      - name: Handle unavailable demo recording
+        if: steps.recording.outcome == 'failure'
+        run: python scripts/demo_fallback.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true

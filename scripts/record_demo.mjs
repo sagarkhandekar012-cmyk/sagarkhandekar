@@ -10,7 +10,7 @@ try {
   await context.route("**/*",route=>{const url=new URL(route.request().url());return url.origin===new URL(base).origin?route.continue():route.abort()});
   const page=await context.newPage();
   await page.goto(base,{waitUntil:"domcontentloaded"});
-  await page.getByRole("heading",{name:"Software Tester."}).waitFor();
+  await page.getByRole("heading",{name:/Software\s*Tester/}).waitFor();
   await page.getByRole("link",{name:"QA Lab",exact:true}).click();
   await page.getByRole("button",{name:"Run checks"}).scrollIntoViewIfNeeded();
   await page.waitForTimeout(1100);
