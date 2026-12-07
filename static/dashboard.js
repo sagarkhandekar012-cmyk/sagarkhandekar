@@ -1,0 +1,36 @@
+"use strict";
+document.addEventListener("DOMContentLoaded", () => {
+  const get = id => document.getElementById(id);
+  const checks = {
+    navigation: () => Array.from(document.querySelectorAll('nav a[href^="#"]')).every(a => get(a.getAttribute("href").slice(1))),
+    sections: () => ["about","experience","skills","work","automation","credentials","contact"].every(id => get(id)),
+    email: () => { const input = document.createElement("input"); input.type = "email"; input.required = true; input.value = "invalid"; const rejected = !input.checkValidity(); input.value = "tester@example.com"; return rejected && input.checkValidity(); },
+    required: () => { const form = document.querySelector("#contact form"); return ["name","email","subject","message"].every(name => form && form.elements.namedItem(name) && form.elements.namedItem(name).required); },
+    viewport: () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2
+  };
+  get("run-checks").addEventListener("click", () => {
+    const start = performance.now(); let passed = 0;
+    Object.entries(checks).forEach(([name, check]) => {
+      let ok = false; try { ok = Boolean(check()); } catch (error) { ok = false; }
+      const row = document.querySelector('[data-check="' + name + '"]');
+      row.classList.toggle("pass", ok); row.classList.toggle("fail", !ok);
+      row.querySelector("span").textContent = ok ? "✓ PASS" : "× FAIL";
+      if (ok) passed++;
+    });
+    get("lab-score").textContent = passed + "/5";
+    get("lab-status").textContent = passed + " PASSED · " + (5-passed) + " FAILED";
+    get("lab-total").textContent = passed + " passed / " + (5-passed) + " failed";
+    get("lab-ring").classList.toggle("pass", passed === 5);
+    get("lab-ring").classList.toggle("fail", passed !== 5);
+    get("lab-log").textContent = "› Completed in " + (performance.now()-start).toFixed(1) + " ms. No messages sent.";
+  });
+  const search = get("repo-search");
+  if (search) {
+    const cards = Array.from(document.querySelectorAll(".repo-card"));
+    search.addEventListener("input", () => {
+      let count = 0; const query = search.value.trim().toLowerCase();
+      cards.forEach(card => { const match = card.textContent.toLowerCase().includes(query); card.hidden = !match; if (match) count++; });
+      get("repo-count").textContent = count + " of " + cards.length + " repositories";
+    });
+  }
+});
