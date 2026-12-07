@@ -15,6 +15,9 @@ class PagesTests(unittest.TestCase):
                              'href="./"', 'mailto:qa@example.com', 'action="https://example.com/api/contact"',
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
+            self.assertIn('id="contact-health"', html)
+            self.assertIn('id="contact-retry"', html)
+            self.assertIn("disabled>Send message", html)
             self.assertNotIn("private-test-key", html)
             self.assertNotIn('name="csrf"', html)
             self.assertNotIn('action="/contact"', html)
