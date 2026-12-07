@@ -12,6 +12,11 @@ try {
   const page=await context.newPage();
   await page.goto(base,{waitUntil:"domcontentloaded"});
   await page.locator("#home h1").waitFor();
+  await page.evaluate(()=>window.scrollTo({top:700,behavior:"instant"}));
+  assert.ok(await page.locator("header").evaluate(el=>Math.abs(el.getBoundingClientRect().top)<2));
+  await page.getByRole("link",{name:"Skills",exact:true}).click();
+  await page.waitForFunction(()=>{const section=document.querySelector("#skills"), header=document.querySelector("header");const y=section.getBoundingClientRect().top;return y>=header.getBoundingClientRect().bottom-2 && y<=header.getBoundingClientRect().bottom+35;});
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
   assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
   const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
   assert.deepEqual(sectionLabels.map(label=>label.slice(0,2)),Array.from({length:11},(_,i)=>String(i+1).padStart(2,"0")));
@@ -79,6 +84,8 @@ try {
   assert.equal(await phone.locator("html").getAttribute("data-color-mode"),"dark");
   await phone.getByRole("button",{name:"Switch to light mode"}).click();
   assert.equal(await phone.locator("html").getAttribute("data-color-mode"),"light");
+  await phone.evaluate(()=>window.scrollTo({top:700,behavior:"instant"}));
+  assert.ok(await phone.locator("header").evaluate(el=>Math.abs(el.getBoundingClientRect().top)<2));
   await mobile.close();
   console.log("Recorded real Chromium QA Lab run (5/5), mobile viewport and theme toggle checks passed.");
 } finally {if(context)await context.close();await browser.close();}

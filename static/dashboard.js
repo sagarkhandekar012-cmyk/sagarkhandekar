@@ -1,6 +1,13 @@
 "use strict";
 document.addEventListener("DOMContentLoaded", () => {
   const get = id => document.getElementById(id);
+  const header = document.querySelector("header");
+  if (header) {
+    const updateNavHeight = () => document.documentElement.style.setProperty("--nav-height", Math.ceil(header.getBoundingClientRect().height) + "px");
+    updateNavHeight();
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(updateNavHeight).observe(header);
+    window.addEventListener("resize", updateNavHeight);
+  }
   const toggle = get("theme-toggle");
   if (toggle) {
     function setTheme(mode) {
