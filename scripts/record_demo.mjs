@@ -16,6 +16,7 @@ try {
   assert.ok(await page.locator("header").evaluate(el=>Math.abs(el.getBoundingClientRect().top)<2));
   await page.getByRole("link",{name:"Skills",exact:true}).click();
   await page.waitForFunction(()=>{const section=document.querySelector("#skills"), header=document.querySelector("header");const y=section.getBoundingClientRect().top;return y>=header.getBoundingClientRect().bottom-2 && y<=header.getBoundingClientRect().bottom+35;});
+  await page.waitForFunction(()=>document.querySelector('nav a[href="#skills"]').getAttribute("aria-current")==="location");
   await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
   assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
   const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
@@ -91,6 +92,8 @@ try {
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+61");
   await phone.getByRole("button",{name:"Switch to dark mode"}).click();
   assert.equal(await phone.locator("html").getAttribute("data-color-mode"),"dark");
+  assert.ok(await phone.locator(".nav-resume").isVisible());
+  assert.equal(await phone.locator(".preferred-locations span").count(),6);
   assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
   await phone.reload({waitUntil:"domcontentloaded"});
   assert.equal(await phone.locator("html").getAttribute("data-color-mode"),"dark");
