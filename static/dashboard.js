@@ -8,6 +8,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(updateNavHeight).observe(header);
     window.addEventListener("resize", updateNavHeight);
   }
+  const navLinks = Array.from(document.querySelectorAll("nav .navlinks a[href^='#']"));
+  const navTargets = navLinks.map(link=>({link,section:get(link.hash.slice(1))})).filter(item=>item.section);
+  const activeSection=()=>{
+    const offset=(header?.getBoundingClientRect().bottom||0)+110;
+    const current=navTargets.filter(item=>item.section.getBoundingClientRect().top<=offset).sort((a,b)=>b.section.getBoundingClientRect().top-a.section.getBoundingClientRect().top)[0];
+    for(const {link} of navTargets){if(current?.link===link)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");}
+  };
+  let queued=false;
+  function scheduleActive(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;activeSection();});}}
+  window.addEventListener("scroll",scheduleActive,{passive:true});window.addEventListener("resize",scheduleActive);activeSection();
+  const marquee=document.querySelector(".tech-marquee"),motion=marquee?.querySelector(".marquee-toggle");
+  if(motion)motion.addEventListener("click",()=>{const paused=marquee.classList.toggle("is-paused");motion.setAttribute("aria-pressed",String(paused));motion.textContent=paused?"Resume motion":"Pause motion";});
   const toggle = get("theme-toggle");
   if (toggle) {
     function setTheme(mode) {
