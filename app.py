@@ -1,3 +1,4 @@
+import base64
 import os
 import re
 import secrets
@@ -7,12 +8,12 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from dotenv import load_dotenv
 import requests
-from brevo_contact import contact_api, credentials_ready, validate_fields, send_message
+from brevo_contact import contact_api, credentials_ready, validate_fields, send_message, validate_attachment, MAX_FILE
 
 load_dotenv()
 app = Flask(__name__)
 app.config.update(SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
-    MAX_CONTENT_LENGTH=16384, SESSION_COOKIE_HTTPONLY=True,
+    MAX_CONTENT_LENGTH=4 * ((MAX_FILE + 2) // 3) + 32768, SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true")
 limiter = Limiter(get_remote_address, app=app, storage_uri="memory://", default_limits=[])
 app.register_blueprint(contact_api)
@@ -56,7 +57,17 @@ def contact():
     if not credentials_ready() or os.getenv("RENDER") == "true":
         return finish("Please use the public portfolio contact form or direct email.")
     try:
-        if send_message(fields):
+        uploaded = request.files.get("attachment")
+        file = None
+        if uploaded and uploaded.filename:
+            raw = uploaded.stream.read(MAX_FILE + 1)
+            if len(raw) > MAX_FILE:
+                raise ValueError("File too large")
+            file = validate_attachment({"name": uploaded.filename, "content": base64.b64encode(raw).decode("ascii")})
+    except ValueError:
+        return finish("Invalid attachment. Use one PDF, DOC or DOCX file up to 5 MB.")
+    try:
+        if send_message(fields, file):
             return finish("Your message has been submitted. Thank you!", "success")
     except (requests.RequestException, ValueError):
         pass

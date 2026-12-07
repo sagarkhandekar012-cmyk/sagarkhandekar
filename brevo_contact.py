@@ -1,4 +1,6 @@
 """Brevo delivery for a static portfolio. All credentials remain server-side."""
+import base64
+import binascii
 import os
 import re
 import requests
@@ -31,7 +33,29 @@ def validate_fields(data):
         return None
     return name, email, subject, message, company, phone
 
-def send_message(fields):
+MAX_FILE = 5 * 1024 * 1024
+
+def validate_attachment(value):
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("Invalid attachment")
+    name, encoded = value.get("name"), value.get("content")
+    if not isinstance(name, str) or not isinstance(encoded, str) or len(name) > 180 or re.search(r"[\\/\x00-\x1f\x7f]", name):
+        raise ValueError("Invalid attachment")
+    ext = name.rsplit(".", 1)[-1].lower()
+    if ext not in ("pdf", "doc", "docx") or len(encoded) > 4 * ((MAX_FILE + 2) // 3):
+        raise ValueError("Invalid attachment")
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error):
+        raise ValueError("Invalid attachment")
+    signatures = {"pdf": b"%PDF-", "docx": b"PK\x03\x04", "doc": b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"}
+    if not raw or len(raw) > MAX_FILE or not raw.startswith(signatures[ext]):
+        raise ValueError("Invalid attachment")
+    return {"name": re.sub(r"[^\w .()\-]", "_", name), "content": encoded}
+
+def send_message(fields, attachment=None):
     name, email, subject, message, company, phone = fields
     response = requests.post("https://api.brevo.com/v3/smtp/email",
         headers={"api-key": os.environ["BREVO_API_KEY"], "accept": "application/json"},
@@ -39,6 +63,7 @@ def send_message(fields):
               "to": [{"email": os.environ["BREVO_RECIPIENT_EMAIL"]}],
               "replyTo": {"email": email, "name": name},
               "subject": "Portfolio: " + subject,
+              **({"attachment": [attachment]} if attachment else {}),
               "textContent": "Name: " + name + "\nEmail: " + email + "\nCompany: " + (company or "Not provided") + "\nPhone: " + phone + "\n\n" + message},
         timeout=12)
     return response.status_code == 201
@@ -69,13 +94,17 @@ def submit():
     if not credentials_ready() or not os.getenv("TURNSTILE_SECRET"):
         return jsonify(error="Online messaging is unavailable. Please use direct email."), 503
     try:
+        file = validate_attachment(data.get("attachment"))
+    except ValueError:
+        return jsonify(error="Invalid attachment. Use one PDF, DOC or DOCX file up to 5 MB."), 400
+    try:
         check = requests.post("https://challenges.cloudflare.com/turnstile/v0/siteverify",
             data={"secret": os.environ["TURNSTILE_SECRET"], "response": token}, timeout=8)
         result = check.json()
         if not check.ok or result.get("success") is not True or result.get("hostname") != HOSTNAME or result.get("action") != "portfolio_contact":
             return jsonify(error="Security check failed. Please try again."), 400
-        if send_message(fields):
-            return jsonify(success=True), 200
+        if send_message(fields, file):
+            return jsonify(success=True, attachment_accepted=bool(file)), 200
     except (requests.RequestException, ValueError):
         pass
     return jsonify(error="Message could not be sent. Please retry or use direct email."), 502
