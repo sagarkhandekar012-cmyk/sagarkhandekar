@@ -13,6 +13,10 @@ try {
   await page.goto(base,{waitUntil:"domcontentloaded"});
   await page.locator("#home h1").waitFor();
   assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
+  const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
+  assert.deepEqual(sectionLabels.map(label=>label.slice(0,2)),Array.from({length:11},(_,i)=>String(i+1).padStart(2,"0")));
+  const smallText=await page.locator(".eyebrow,.availability,.tags span,.cover-kicker,.cover-bottom,.project .stack,.detail-list,.evidence p,.certificate-link,.phone-sublabel,.optional-mark,.lab-console>p,.check-row,.lab-ring small,.art-caption,footer").evaluateAll(elements=>elements.filter(el=>parseFloat(getComputedStyle(el).fontSize)<16).map(el=>el.textContent));
+  assert.deepEqual(smallText,[]);
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("link", {name:"Download resume", exact:false}).click();
   const download = await downloadPromise;

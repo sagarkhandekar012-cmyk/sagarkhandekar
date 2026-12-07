@@ -17,6 +17,10 @@ class PagesTests(unittest.TestCase):
                              'href="./"', 'mailto:qa@example.com', 'action="https://example.com/api/contact"',
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
+            import re
+            labels = re.findall(r'<section[^>]*id="[^"]+"[^>]*>\s*<p class="eyebrow">(\d{2}) / ', html)
+            self.assertEqual(labels, [f"{i:02d}" for i in range(1, 12)])
+            self.assertNotIn("00 / INTERACTIVE QA LAB", html)
             self.assertNotIn('id="contact-health"', html)
             for value in ('href="./resume.pdf?v=67dd7080"', 'id="theme-toggle"', 'id="qa-showcase"', 'id="qa-notes"', 'id="learning"', 'Open to QA opportunities', 'playwright-demo.webm'):
                 self.assertIn(value, html)
