@@ -34,7 +34,9 @@ class PagesTests(unittest.TestCase):
             self.assertNotIn("Postman API practice collection", html)
             self.assertNotIn("guide.html", html)
             self.assertIn("Sagar Rajaram Khandekar<span>.</span></span></a>", html)
-            self.assertIn('class="profile-logo"', html)
+            self.assertIn('<svg class="profile-logo"', html)
+            self.assertNotIn('<img class="profile-logo"', html)
+            self.assertNotIn('src="/static/', html)
             self.assertTrue((out / "static" / "favicon.svg").is_file())
             self.assertEqual(html.count('class="certificate-link"'), 3)
             for marker in ('class="tech-marquee"', 'class="panel visual-card bug-visual"', 'class="about-visual"', 'class="contact-visual"', 'class="featured-brand"', 'Open to Work — Preferred Locations', 'Navi Mumbai', 'Pune', 'Hyderabad', 'Bengaluru', 'Chennai', 'class="location-title"', 'class="nav-resume"'):

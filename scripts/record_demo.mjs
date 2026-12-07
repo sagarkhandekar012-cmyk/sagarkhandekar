@@ -33,7 +33,10 @@ try {
   const downloaded = await download.path();
   assert.equal(createHash("sha256").update(await readFile(downloaded)).digest("hex"), "67dd708064bcd1c3ff7d79acbedd9c98c86ca821cab84bcb6779bda5d75a212a");
   assert.equal(await page.locator("header .brand-name").innerText(),"Sagar Rajaram Khandekar.");
-  assert.equal(await page.locator(".profile-logo").count(),1);
+  assert.equal(await page.locator("svg.profile-logo").count(),1);
+  assert.equal(await page.locator("svg.profile-logo").isVisible(),true);
+  assert.equal(await page.locator("svg.profile-logo text").textContent(),"SK");
+  assert.ok(await page.locator("svg.profile-logo").evaluate(el=>el.getBoundingClientRect().width>=32 && el.getBoundingClientRect().height>=32));
   assert.equal(await page.locator("#work .professional-card .project-card-body").count(),4);
   assert.deepEqual(await page.locator(".preferred-locations span").allTextContents(),["Mumbai","Navi Mumbai","Pune","Hyderabad","Bengaluru","Chennai"]);
   assert.equal(await page.locator(".featured-brand .playwright-mark").count(),1);
@@ -93,6 +96,7 @@ try {
   await phone.getByRole("button",{name:"Switch to dark mode"}).click();
   assert.equal(await phone.locator("html").getAttribute("data-color-mode"),"dark");
   assert.ok(await phone.locator(".nav-resume").isVisible());
+  assert.ok(await phone.locator("svg.profile-logo").isVisible());
   assert.equal(await phone.locator(".preferred-locations span").count(),6);
   assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
   await phone.reload({waitUntil:"domcontentloaded"});
