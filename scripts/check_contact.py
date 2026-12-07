@@ -18,5 +18,11 @@ try:
             print("Production Worker is missing required configuration or is running an older version.")
 except HTTPError as exc:
     print(f"Worker health HTTP {exc.code}; check production deployment.")
+    final_host = urlsplit(exc.geturl()).hostname or ""
+    body = exc.read(8192).decode("utf-8", errors="replace").lower()
+    print("Cloudflare Access/login detected:", "cloudflareaccess.com" in final_host or "cloudflare access" in body or "/cdn-cgi/access/" in exc.geturl())
+    print("Cloudflare challenge detected:", exc.headers.get("cf-mitigated") == "challenge" or "just a moment" in body)
+    print("Worker origin rejection detected:", "origin not allowed" in body)
+    print("Response is JSON:", "application/json" in exc.headers.get("Content-Type", "").lower())
 except (URLError, OSError, ValueError, TypeError, AttributeError) as exc:
     print(f"Worker health unavailable ({type(exc).__name__}); check production deployment.")
