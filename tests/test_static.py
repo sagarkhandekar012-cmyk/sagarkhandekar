@@ -1,4 +1,6 @@
+import hashlib
 import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from build_static import build
@@ -16,9 +18,12 @@ class PagesTests(unittest.TestCase):
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
             self.assertNotIn('id="contact-health"', html)
-            for value in ('href="./resume.pdf"', 'id="theme-toggle"', 'id="qa-showcase"', 'id="qa-notes"', 'id="learning"', 'Open to QA opportunities', 'playwright-demo.webm', 'qa-practice.postman_collection.json'):
+            for value in ('href="./resume.pdf?v=67dd7080"', 'id="theme-toggle"', 'id="qa-showcase"', 'id="qa-notes"', 'id="learning"', 'Open to QA opportunities', 'playwright-demo.webm', 'qa-practice.postman_collection.json'):
                 self.assertIn(value, html)
-            self.assertTrue((out / "resume.pdf").read_bytes().startswith(b"%PDF"))
+            self.assertIn('download="Sagar_Khandekar_Resume.pdf"', html)
+            expected = (Path(__file__).resolve().parents[1] / "resume.pdf").read_bytes()
+            self.assertEqual(hashlib.sha256(expected).hexdigest(), "67dd708064bcd1c3ff7d79acbedd9c98c86ca821cab84bcb6779bda5d75a212a")
+            self.assertEqual((out / "resume.pdf").read_bytes(), expected)
             self.assertTrue((out / "static" / "qa-practice.postman_collection.json").is_file())
             self.assertIn('name="company"', html)
             self.assertIn('type="file" name="attachment"', html)

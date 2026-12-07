@@ -1,5 +1,4 @@
 import base64
-import io
 import os
 import re
 import secrets
@@ -9,7 +8,6 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from dotenv import load_dotenv
 import requests
-from public_resume import create_resume
 from brevo_contact import contact_api, credentials_ready, validate_fields, send_message, validate_attachment, MAX_FILE
 
 load_dotenv()
@@ -77,10 +75,7 @@ def contact():
 
 @app.get("/resume.pdf")
 def resume_pdf():
-    output = io.BytesIO()
-    create_resume(output)
-    output.seek(0)
-    return send_file(output, mimetype="application/pdf", as_attachment=True, download_name="Sagar_Khandekar_Resume.pdf")
+    return send_file("resume.pdf", mimetype="application/pdf", as_attachment=True, download_name="Sagar_Khandekar_Resume.pdf")
 
 @app.get("/health")
 def health():

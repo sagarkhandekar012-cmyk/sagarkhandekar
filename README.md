@@ -28,4 +28,4 @@ Only public project summaries are displayed. Contact messages are sent to Brevo,
 
 ## Public portfolio assets
 
-The static build generates resume.pdf from public_resume.py without a phone number or street address. The Postman practice collection is downloadable from static/. The Pages workflow runs a local Chromium smoke test and records a WebM demo. The recording contains only the public portfolio and never sends an email. Theme preference is saved locally in the visitor's browser. The three excluded samples (bug report, test case table and bug hunt) are not added.
+The static build copies the uploaded public resume.pdf byte-for-byte to the published site. The same-origin download link suggests Sagar_Khandekar_Resume.pdf; Flask serves the exact file as an attachment. The Postman practice collection is downloadable from static/. The Pages workflow runs a local Chromium smoke test and records a WebM demo. The recording contains only the public portfolio and never sends an email. Theme preference is saved locally in the visitor's browser. The three excluded samples (bug report, test case table and bug hunt) are not added.

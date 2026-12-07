@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import {mkdir} from "node:fs/promises";
+import {mkdir,readFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
 const base=process.env.DEMO_URL || "http://127.0.0.1:8000";
 await mkdir("dist/media",{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -10,7 +11,13 @@ try {
   await context.route("**/*",route=>{const url=new URL(route.request().url());return url.origin===new URL(base).origin?route.continue():route.abort()});
   const page=await context.newPage();
   await page.goto(base,{waitUntil:"domcontentloaded"});
-  await page.getByRole("heading",{name:/Software\s*Tester/}).waitFor();
+  await page.locator("#home h1").waitFor();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", {name:"Download resume", exact:false}).click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "Sagar_Khandekar_Resume.pdf");
+  const downloaded = await download.path();
+  assert.equal(createHash("sha256").update(await readFile(downloaded)).digest("hex"), "67dd708064bcd1c3ff7d79acbedd9c98c86ca821cab84bcb6779bda5d75a212a");
   await page.getByRole("link",{name:"QA Lab",exact:true}).click();
   await page.getByRole("button",{name:"Run checks"}).scrollIntoViewIfNeeded();
   await page.waitForTimeout(1100);
