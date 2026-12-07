@@ -25,7 +25,7 @@ jobs:
         env:
           PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL || 'sagarkhandekar012@gmail.com' }}
           PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
-          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY || '0x4AAAAAAGkGspL_XHdToq6s' }}
       - uses: actions/configure-pages@v5
         with:
           enablement: true

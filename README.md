@@ -2,21 +2,19 @@
 
 Python / Flask and Jinja static portfolio. The public site is hosted at https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/.
 
-## Brevo contact form — one-time activation
+## Cloudflare Worker deployment (no Render)
 
-1. In Brevo, create a private API key in Settings > SMTP & API. Never commit it or put it in GitHub Pages variables.
-2. In Cloudflare Turnstile, create a free Managed widget for hostname sagarkhandekar012-cmyk.github.io. Keep its secret private; its sitekey is public.
-3. In Render, create a Blueprint from this repository and select the Free instance specified by render.yaml. Enter BREVO_API_KEY and TURNSTILE_SECRET in the secure environment prompts. The verified sender and fixed recipient default to the portfolio owner's email. No arbitrary recipients are accepted.
-4. In repository Settings > Secrets and variables > Actions > Variables, create PUBLIC_CONTACT_ENDPOINT with your actual Render HTTPS service URL followed by /api/contact, and PUBLIC_TURNSTILE_SITEKEY with the public sitekey.
-5. Rerun the Deploy portfolio to GitHub Pages workflow. Submit a test message and confirm delivery in the recipient inbox.
+1. In Cloudflare Workers & Pages, open or create a Worker named portfolio-contact. Do not replace an existing unrelated Worker. Deploy a starter Worker, then Edit code. Replace its code with the complete contents of cloudflare/worker.js and deploy.
+2. In Worker Settings > Variables and Secrets, add BREVO_API_KEY and TURNSTILE_SECRET as Secret values. Add BREVO_SENDER_EMAIL and BREVO_RECIPIENT_EMAIL as Text values, using the verified sender and your inbox. Never share private keys or publish them in GitHub.
+3. Copy the Worker HTTPS URL (workers.dev). Confirm /health returns {"status":"ok"}.
+4. In GitHub repository Settings > Secrets and variables > Actions > Variables add PUBLIC_CONTACT_ENDPOINT = your Worker URL followed by /api/contact. PUBLIC_TURNSTILE_SITEKEY is already configured as a public default in the build.
+5. Run Deploy portfolio to GitHub Pages and test actual contact form delivery. The public website URL stays unchanged.
 
-The direct mailto option works independently. When online delivery is not configured, the website shows a disabled submit button and directs visitors to email.
-
-The backend verifies Turnstile server-side, restricts browser origins, validates inputs, fixes sender and recipient, and sets the visitor as Reply-To. An in-memory global request limit (30/hour, 100/day) adds protection; it resets on restart and is not a durable quota. Render Free may sleep after inactivity, so the initial request can be slow. Monitor usage and delivery. Free service quotas and terms apply.
+Turnstile is verified server-side, with fixed hostname and action; API credentials are only accessed through Worker secrets. The recipient is fixed. This Worker uses no paid bindings, and Cloudflare and Brevo free plan usage limits apply. Turnstile mitigates automated abuse, but there is no durable application-level daily quota. Monitor usage and configure additional rate limits if needed.
 
 ## Run locally
 
-Install dependencies with pip install -r requirements.txt. Run python app.py for Flask or python build_static.py followed by python -m http.server 8000 --directory dist for a static preview. The local Flask form is disabled on Render; use the public Pages form with Turnstile.
+Install dependencies with pip install -r requirements.txt. Run python app.py for Flask or python build_static.py followed by python -m http.server 8000 --directory dist for a static preview. The live GitHub Pages contact form uses the Cloudflare Worker; Flask is retained for local development.
 
 ## Tests
 
