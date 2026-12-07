@@ -50,15 +50,13 @@ def contact():
         return finish("Session expired. Please try again.")
     if request.form.get("website"):
         return finish("Unable to submit this request.")
-    name, email, subject, message = (request.form.get(k, "").strip() for k in ("name", "email", "subject", "message"))
-    if not (1 <= len(name) <= 100 and len(email) <= 254 and EMAIL.fullmatch(email)
-            and 1 <= len(subject) <= 150 and 10 <= len(message) <= 3000
-            and not any(c in email+subject+name for c in "\r\n")):
-        return finish("Please enter valid details and a message of 10–3000 characters.")
+    fields = validate_fields(request.form.to_dict())
+    if not fields:
+        return finish("Please enter valid details, phone number and a message of 10–3000 characters.")
     if not credentials_ready() or os.getenv("RENDER") == "true":
         return finish("Please use the public portfolio contact form or direct email.")
     try:
-        if send_message((name, email, subject, message)):
+        if send_message(fields):
             return finish("Your message has been submitted. Thank you!", "success")
     except (requests.RequestException, ValueError):
         pass

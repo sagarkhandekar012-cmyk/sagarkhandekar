@@ -23,17 +23,23 @@ def validate_fields(data):
         and 1 <= len(subject) <= 150 and 10 <= len(message) <= 3000
         and not any(c in name+email+subject for c in "\r\n")):
         return None
-    return name, email, subject, message
+    company, phone = data.get("company", ""), data.get("phone", "")
+    if not isinstance(company, str) or not isinstance(phone, str):
+        return None
+    company, phone = company.strip(), phone.strip()
+    if len(company) > 120 or any(c in company for c in "\r\n") or not re.fullmatch(r"[+0-9 ().-]{7,30}", phone) or not 7 <= len(re.sub(r"\D", "", phone)) <= 15:
+        return None
+    return name, email, subject, message, company, phone
 
 def send_message(fields):
-    name, email, subject, message = fields
+    name, email, subject, message, company, phone = fields
     response = requests.post("https://api.brevo.com/v3/smtp/email",
         headers={"api-key": os.environ["BREVO_API_KEY"], "accept": "application/json"},
         json={"sender": {"name": "Portfolio contact", "email": os.environ["BREVO_SENDER_EMAIL"]},
               "to": [{"email": os.environ["BREVO_RECIPIENT_EMAIL"]}],
               "replyTo": {"email": email, "name": name},
               "subject": "Portfolio: " + subject,
-              "textContent": "Name: " + name + "\nEmail: " + email + "\n\n" + message},
+              "textContent": "Name: " + name + "\nEmail: " + email + "\nCompany: " + (company or "Not provided") + "\nPhone: " + phone + "\n\n" + message},
         timeout=12)
     return response.status_code == 201
 

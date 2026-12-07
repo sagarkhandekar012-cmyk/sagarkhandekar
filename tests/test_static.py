@@ -16,6 +16,10 @@ class PagesTests(unittest.TestCase):
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
             self.assertIn('id="contact-health"', html)
+            self.assertIn('name="company"', html)
+            self.assertIn('name="phone"', html)
+            self.assertIn("I’d be grateful", html)
+            self.assertIn('href="./static/enquiry.css"', html)
             self.assertIn('id="contact-retry"', html)
             self.assertIn("disabled>Send message", html)
             self.assertNotIn("private-test-key", html)

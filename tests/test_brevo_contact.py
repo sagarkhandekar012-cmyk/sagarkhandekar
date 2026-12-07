@@ -9,7 +9,7 @@ class ContactTests(unittest.TestCase):
         app.config.update(TESTING=True)
         limiter.reset()
         self.client = app.test_client()
-        self.data = {"name":"Recruiter", "email":"recruiter@example.com", "subject":"QA role", "message":"We would like to arrange an interview.", "token":"test-token", "website":""}
+        self.data = {"name":"Recruiter", "company":"Example Ltd", "phone":"+91 9876543210", "email":"recruiter@example.com", "subject":"QA role", "message":"We would like to arrange an interview.", "token":"test-token", "website":""}
 
     def send(self, **changes):
         return self.client.post("/api/contact", json=dict(self.data, **changes), headers={"Origin":ORIGIN})
@@ -25,6 +25,8 @@ class ContactTests(unittest.TestCase):
         payload = post.call_args.kwargs["json"]
         self.assertEqual(payload["to"], [{"email":"owner@example.com"}])
         self.assertEqual(payload["replyTo"]["email"], "recruiter@example.com")
+        self.assertIn("Company: Example Ltd", payload["textContent"])
+        self.assertIn("Phone: +91 9876543210", payload["textContent"])
 
     @patch("brevo_contact.requests.post")
     def test_invalid_token(self, post):

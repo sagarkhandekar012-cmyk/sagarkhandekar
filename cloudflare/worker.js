@@ -16,7 +16,10 @@ function fields(data) {
   const vals = ["name","email","subject","message"].map(k => typeof data[k] === "string" ? data[k].trim() : "");
   const [name,email,subject,message] = vals;
   if (!name || name.length > 100 || email.length > 254 || !EMAIL.test(email) || !subject || subject.length > 150 || message.length < 10 || message.length > 3000 || /[\r\n]/.test(name+email+subject)) return null;
-  return {name,email,subject,message};
+  const company = typeof data.company === "string" ? data.company.trim() : "";
+  const phone = typeof data.phone === "string" ? data.phone.trim() : "";
+  if (company.length > 120 || /[\r\n]/.test(company) || !/^[+0-9 ().-]{7,30}$/.test(phone) || phone.replace(/\D/g,"").length < 7 || phone.replace(/\D/g,"").length > 15) return null;
+  return {name,email,subject,message,company,phone};
 }
 export default {
   async fetch(request, env) {
@@ -56,7 +59,7 @@ export default {
       if (!verify.ok || result.success !== true || result.hostname !== HOSTNAME || result.action !== "portfolio_contact") return reply({error:"Security check failed. Please try again."},400);
       const send = await fetch("https://api.brevo.com/v3/smtp/email",{
         method:"POST",headers:{"api-key":env.BREVO_API_KEY,"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({sender:{name:"Portfolio contact",email:env.BREVO_SENDER_EMAIL},to:[{email:env.BREVO_RECIPIENT_EMAIL}],replyTo:{name:contact.name,email:contact.email},subject:"Portfolio: "+contact.subject,textContent:"Name: "+contact.name+"\nEmail: "+contact.email+"\n\n"+contact.message})
+        body:JSON.stringify({sender:{name:"Portfolio contact",email:env.BREVO_SENDER_EMAIL},to:[{email:env.BREVO_RECIPIENT_EMAIL}],replyTo:{name:contact.name,email:contact.email},subject:"Portfolio: "+contact.subject,textContent:"Name: "+contact.name+"\nEmail: "+contact.email+"\nCompany: "+(contact.company || "Not provided")+"\nPhone: "+contact.phone+"\n\n"+contact.message})
       });
       if (send.status === 201) return reply({success:true},200);
     } catch { /* do not log secrets or personal messages */ }

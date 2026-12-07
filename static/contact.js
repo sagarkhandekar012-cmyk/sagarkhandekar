@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = new FormData(form);
     const token = data.get("cf-turnstile-response");
     if (!token) { status.textContent = "Please complete the security check."; return; }
-    const body = {name: data.get("name"), email: data.get("email"), subject: data.get("subject"), message: data.get("message"), website: data.get("website"), token};
+    const body = {name: data.get("name"), company: data.get("company"), phone: data.get("phone"), email: data.get("email"), subject: data.get("subject"), message: data.get("message"), website: data.get("website"), token};
     busy = true; button.disabled = true; status.textContent = "Sending your message…";
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 90000);

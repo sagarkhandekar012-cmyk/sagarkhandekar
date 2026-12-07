@@ -12,7 +12,7 @@ class PortfolioTests(unittest.TestCase):
             self.csrf = session["csrf"]
 
     def payload(self, **changes):
-        return dict({"csrf": self.csrf, "name": "Test Visitor", "email": "visitor@example.com",
+        return dict({"csrf": self.csrf, "name": "Test Visitor", "phone": "+91 9876543210", "company": "Example Ltd", "email": "visitor@example.com",
                      "subject": "QA role", "message": "I would like to discuss a QA opportunity."}, **changes)
 
     def test_home(self):
