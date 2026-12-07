@@ -3,5 +3,9 @@
   "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-01",
   "keep_vars": true,
-  "workers_dev": true
+  "workers_dev": true,
+  "vars": {
+    "BREVO_RECIPIENT_EMAIL": "sagarkhandekar012@gmail.com",
+    "BREVO_SENDER_EMAIL": "sagarkhandekar012@gmail.com"
+  }
 }
