@@ -15,7 +15,7 @@ class PagesTests(unittest.TestCase):
                              'href="./"', 'mailto:qa@example.com', 'action="https://example.com/api/contact"',
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
-            self.assertIn('id="contact-health"', html)
+            self.assertNotIn('id="contact-health"', html)
             self.assertIn('name="company"', html)
             self.assertIn('type="file" name="attachment"', html)
             self.assertIn('accept=".pdf,.doc,.docx"', html)
@@ -25,7 +25,8 @@ class PagesTests(unittest.TestCase):
             self.assertNotIn('href="./static/enquiry.css"', html)
             self.assertNotIn('class="panel enquiry-panel"', html)
             self.assertIn('data-theme="light"', html)
-            self.assertIn('id="contact-retry"', html)
+            self.assertNotIn('id="contact-retry"', html)
+            self.assertIn('src="./static/contact.js"', html)
             self.assertIn("disabled>Send message", html)
             self.assertNotIn("private-test-key", html)
             self.assertNotIn('name="csrf"', html)
