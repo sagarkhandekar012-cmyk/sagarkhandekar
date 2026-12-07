@@ -35,7 +35,8 @@ try {
   assert.equal(await page.locator(".skill-mark svg").count(),6);
   assert.equal(await page.locator(".certificate-link").count(),3);
   assert.equal(await page.getByRole("link",{name:"Download collection",exact:false}).count(),0);
-  assert.equal(await page.getByRole("link",{name:"Demo API guide",exact:false}).getAttribute("href"),"https://jsonplaceholder.typicode.com/guide/");
+  assert.equal(await page.getByRole("link",{name:"Demo API guide",exact:false}).count(),0);
+  assert.equal(await page.getByRole("heading",{name:"Postman API practice collection",exact:true}).count(),0);
   assert.match(await page.getByRole("link",{name:"Email me",exact:false}).getAttribute("href"),/mail\.google\.com/);
   await page.locator("#contact-submit").click();
   assert.equal(await page.locator("#error-name").innerText(),"Please enter your full name.");
