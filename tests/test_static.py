@@ -13,7 +13,7 @@ class PagesTests(unittest.TestCase):
         }):
             out = build(temp)
             html = (out / "index.html").read_text(encoding="utf-8")
-            for expected in ("1 year", "300+", 'href="./static/style.css"', 'href="./static/portfolio.css"',
+            for expected in ("1 year", "1,450+", 'href="./static/style.css"', 'href="./static/portfolio.css"',
                              'href="./"', 'mailto:qa@example.com', 'action="https://example.com/api/contact"',
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
