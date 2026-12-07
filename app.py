@@ -8,6 +8,8 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from dotenv import load_dotenv
 import requests
+from babel import Locale
+import phonenumbers
 from brevo_contact import contact_api, credentials_ready, validate_fields, send_message, validate_attachment, MAX_FILE
 
 load_dotenv()
@@ -20,6 +22,14 @@ app.register_blueprint(contact_api)
 limiter.limit("30 per hour; 100 per day", key_func=lambda: "portfolio-global", methods=["POST"])(app.view_functions["contact_api.submit"])
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 GITHUB = "https://github.com/sagarkhandekar012-cmyk"
+
+@app.context_processor
+def inject_country_options():
+    return {"country_options": COUNTRY_OPTIONS}
+
+_NAMES = Locale("en").territories
+COUNTRY_OPTIONS = sorted(((region, _NAMES.get(region, region), "+" + str(phonenumbers.country_code_for_region(region))) for region in phonenumbers.SUPPORTED_REGIONS), key=lambda item: (item[0] != "IN", item[1].casefold()))
+CALLING_CODES = {code for _, _, code in COUNTRY_OPTIONS}
 SKILLS = {
     "Quality engineering": ["Functional testing", "Regression & retesting", "Smoke & sanity", "Test design", "Defect lifecycle", "Web & mobile QA"],
     "Automation": ["Playwright", "TypeScript", "Selenium WebDriver", "Java", "TestNG", "Page Object Model"],
@@ -55,7 +65,7 @@ def contact():
     if data.get("country_code"):
         code = data["country_code"].strip()
         national = data.get("phone", "").strip()
-        if not re.fullmatch(r"\+[1-9]\d{0,2}", code) or not re.fullmatch(r"[0-9 ().-]+", national):
+        if code not in CALLING_CODES or not re.fullmatch(r"[0-9 ().-]+", national):
             return finish("Please enter a valid country code and phone number.")
         data["phone"] = code + re.sub(r"\D", "", national)
     fields = validate_fields(data)

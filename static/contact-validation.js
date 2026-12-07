@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const names = ["name","company","email","country_code","phone","subject","message","attachment"];
   const get = name => form.elements.namedItem(name);
   const value = name => get(name).value.trim();
-  const required = {name:"Please enter your full name.",email:"Please enter your email address.",country_code:"Please enter your country code.",phone:"Please enter your phone number.",subject:"Please enter a subject.",message:"Please enter your message."};
+  const required = {name:"Please enter your full name.",email:"Please enter your email address.",country_code:"Please select your country code.",phone:"Please enter your phone number.",subject:"Please enter a subject.",message:"Please enter your message."};
   const max = {name:100,company:120,email:254,subject:150,message:3000};
   const lengths = {"+91":[10],"+1":[10],"+44":[10],"+971":[9],"+968":[8],"+966":[9],"+974":[8],"+965":[8],"+973":[8],"+65":[8],"+61":[9],"+33":[9],"+31":[9],"+92":[10],"+880":[10],"+94":[9]};
   function error(name) {
@@ -14,11 +14,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (max[name] && v.length > max[name]) return "Maximum " + max[name] + " characters allowed.";
     if (["name","company","subject"].includes(name) && /[\r\n]/.test(v)) return "Please enter a single line of text.";
     if (name === "email" && v && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || f.validity.typeMismatch)) return "Please enter a valid email address (name@company.com).";
-    if (name === "country_code" && v && !/^\+[1-9]\d{0,2}$/.test(v)) return "Enter a valid international code, e.g. +91.";
+    if (name === "country_code" && v && !Array.from(f.options).some(option => option.value === v)) return "Select a valid country code.";
     if (name === "phone" && v) {
       const code = value("country_code"), digits = v.replace(/\D/g,"");
-      if (!/^[0-9 ().-]+$/.test(v) || !/^[1-9]/.test(digits) || digits.length < 6 || (code+digits).replace(/\D/g,"").length > 15) return "Enter a valid national number without the country code or leading zero.";
-      if (lengths[code] && !lengths[code].includes(digits.length)) return "Enter a " + lengths[code].join(" or ") + "-digit number for " + code + ".";
+      if (!/^[0-9 ().-]+$/.test(v) || !/\d/.test(digits) || digits.length < 6 || (code+digits).replace(/\D/g,"").length > 15) return "Enter a valid national number without the country code.";
+      if (code === "+91" && lengths[code] && !lengths[code].includes(digits.length)) return "Enter a " + lengths[code].join(" or ") + "-digit number for " + code + ".";
       if (code === "+91" && !/^[6-9]\d{9}$/.test(digits)) return "Enter a valid 10-digit Indian mobile number.";
     }
     if (name === "message" && v && v.length < 10) return "Please enter at least 10 characters.";
@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (touched.has("phone")) validate("phone");
       }
     });
+    if(name==="country_code") f.addEventListener("change",()=>{touched.add(name);validate(name);get("phone").placeholder=value(name)==="+91"?"98765 43210":"Enter phone number";if(touched.has("phone"))validate("phone");});
     if(name==="attachment") f.addEventListener("change",()=>{touched.add(name);validate(name);});
   }
   form.noValidate = true;
