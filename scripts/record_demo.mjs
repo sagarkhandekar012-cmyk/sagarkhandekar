@@ -12,6 +12,7 @@ try {
   const page=await context.newPage();
   await page.goto(base,{waitUntil:"domcontentloaded"});
   await page.locator("#home h1").waitFor();
+  assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("link", {name:"Download resume", exact:false}).click();
   const download = await downloadPromise;
