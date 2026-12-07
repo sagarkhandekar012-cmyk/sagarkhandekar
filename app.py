@@ -51,7 +51,14 @@ def contact():
         return finish("Session expired. Please try again.")
     if request.form.get("website"):
         return finish("Unable to submit this request.")
-    fields = validate_fields(request.form.to_dict())
+    data = request.form.to_dict()
+    if data.get("country_code"):
+        code = data["country_code"].strip()
+        national = data.get("phone", "").strip()
+        if not re.fullmatch(r"\+[1-9]\d{0,2}", code) or not re.fullmatch(r"[0-9 ().-]+", national):
+            return finish("Please enter a valid country code and phone number.")
+        data["phone"] = code + re.sub(r"\D", "", national)
+    fields = validate_fields(data)
     if not fields:
         return finish("Please enter valid details, phone number and a message of 10–3000 characters.")
     if not credentials_ready() or os.getenv("RENDER") == "true":

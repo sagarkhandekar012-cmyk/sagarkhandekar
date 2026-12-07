@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
     navigation: () => Array.from(document.querySelectorAll('nav a[href^="#"]')).every(a => get(a.getAttribute("href").slice(1))),
     sections: () => ["about","experience","skills","work","automation","credentials","contact"].every(id => get(id)),
     email: () => { const input = document.createElement("input"); input.type = "email"; input.required = true; input.value = "invalid"; const rejected = !input.checkValidity(); input.value = "tester@example.com"; return rejected && input.checkValidity(); },
-    required: () => { const form = document.querySelector("#contact form"); return ["name","email","subject","message"].every(name => form && form.elements.namedItem(name) && form.elements.namedItem(name).required); },
+    required: () => { const form = document.querySelector("#contact form"); return ["name","email","country_code","phone","subject","message"].every(name => form && form.elements.namedItem(name) && form.elements.namedItem(name).required); },
     viewport: () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2
   };
   get("run-checks").addEventListener("click", () => {

@@ -9,7 +9,7 @@ function setup({attachment=false, response={success:true,attachment_accepted:tru
   const status={textContent:""};
   const button={disabled:true,textContent:"Send message ↗"};
   const file=attachment?{name:"JD.pdf",size:10}:null;
-  const fields={name:"Recruiter",email:"recruiter@example.com",company:"Example",phone:"+91 9876543210",subject:"QA role",message:"Please review the job description.",website:"","cf-turnstile-response":token,attachment:file};
+  const fields={name:"Recruiter",email:"recruiter@example.com",company:"Example",country_code:"+91",phone:"9876543210",subject:"QA role",message:"Please review the job description.",website:"","cf-turnstile-response":token,attachment:file};
   const form={action:"https://example.com/api/contact",reportValidity:()=>true,reset:()=>{reset++},addEventListener:(name,fn)=>{if(name==="submit")submit=fn;}};
   const document={getElementById:id=>({"contact-form":form,"contact-result":status,"contact-submit":button}[id]||null),addEventListener:(event,fn)=>fn()};
   class Reader {readAsDataURL(){this.result="data:application/pdf;base64,JVBERi0xLjQ=";this.onload();}}
@@ -17,7 +17,7 @@ function setup({attachment=false, response={success:true,attachment_accepted:tru
   vm.runInNewContext(code,sandbox);
   return {calls,status,button,send:()=>submit({preventDefault(){}}),resets:()=>[reset,resetCaptcha]};
 }
-test("first click submits immediately without health or retry",async()=>{const x=setup();assert.equal(x.button.disabled,false);assert.equal(x.calls.length,0);await x.send();assert.equal(x.calls.length,1);assert.equal(x.calls[0].opts.method,"POST");assert.deepEqual(x.resets(),[1,1]);assert.equal(x.button.disabled,false);assert.match(x.status.textContent,/accepted for delivery/);});
+test("first click submits immediately without health or retry",async()=>{const x=setup();assert.equal(x.button.disabled,false);assert.equal(x.calls.length,0);await x.send();assert.equal(x.calls.length,1);assert.equal(x.calls[0].opts.method,"POST");assert.equal(JSON.parse(x.calls[0].opts.body).phone,"+919876543210");assert.deepEqual(x.resets(),[1,1]);assert.equal(x.button.disabled,false);assert.match(x.status.textContent,/accepted for delivery/);});
 test("attachment submits on first click",async()=>{const x=setup({attachment:true});await x.send();assert.equal(x.calls.length,1);assert.equal(JSON.parse(x.calls[0].opts.body).attachment.name,"JD.pdf");assert.match(x.status.textContent,/message and attachment/);});
 test("missing captcha does not submit",async()=>{const x=setup({token:""});await x.send();assert.equal(x.calls.length,0);assert.match(x.status.textContent,/security check/);});
 test("network failure keeps input and permits another attempt",async()=>{const x=setup({fail:true});await x.send();assert.equal(x.calls.length,1);assert.deepEqual(x.resets(),[0,1]);assert.equal(x.button.disabled,false);assert.match(x.status.textContent,/Unable to confirm/);});

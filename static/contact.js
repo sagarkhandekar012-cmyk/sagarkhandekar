@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = new FormData(form);
     const token = data.get("cf-turnstile-response");
     if (!token) { status.textContent = "Please complete the security check."; return; }
-    const body = {name: data.get("name"), company: data.get("company"), phone: data.get("phone"), email: data.get("email"), subject: data.get("subject"), message: data.get("message"), website: data.get("website"), token};
+    const body = {name: data.get("name"), company: data.get("company"), phone: data.get("country_code") ? String(data.get("country_code")).trim() + String(data.get("phone")).replace(/\D/g,"") : data.get("phone"), email: data.get("email"), subject: data.get("subject"), message: data.get("message"), website: data.get("website"), token};
     const file = data.get("attachment");
     if (file && file.name) {
       if (!/\.(pdf|docx?)$/i.test(file.name) || !file.size || file.size > 5*1024*1024) {
