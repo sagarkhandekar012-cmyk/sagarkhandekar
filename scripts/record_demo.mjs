@@ -15,8 +15,11 @@ try {
   assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
   const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
   assert.deepEqual(sectionLabels.map(label=>label.slice(0,2)),Array.from({length:11},(_,i)=>String(i+1).padStart(2,"0")));
-  const smallText=await page.locator(".eyebrow,.availability,.tags span,.cover-kicker,.cover-bottom,.project .stack,.detail-list,.evidence p,.certificate-link,.phone-sublabel,.optional-mark,.lab-console>p,.check-row,.lab-ring small,.art-caption,footer").evaluateAll(elements=>elements.filter(el=>parseFloat(getComputedStyle(el).fontSize)<16).map(el=>el.textContent));
+  const smallText=await page.locator(".eyebrow,.availability,.tags span,.cover-kicker,.cover-bottom,.project .stack,.detail-list,.evidence p,.certificate-link,.phone-sublabel,.optional-mark,.lab-console>p,.check-row,.lab-ring small,.art-caption,footer").evaluateAll(elements=>elements.filter(el=>parseFloat(getComputedStyle(el).fontSize)<14).map(el=>el.textContent));
   assert.deepEqual(smallText,[]);
+  const headings=await page.locator("main > section:not(.hero) > :is(h2,.eyebrow)").evaluateAll(elements=>elements.map(el=>({text:el.textContent,align:getComputedStyle(el).textAlign})));
+  assert.ok(headings.every(h=>h.align==="left"),JSON.stringify(headings));
+  assert.ok(await page.locator("main > section > .eyebrow").evaluateAll(elements=>elements.every(el=>parseFloat(getComputedStyle(el).fontSize)===15)));
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("link", {name:"Download resume", exact:false}).click();
   const download = await downloadPromise;
