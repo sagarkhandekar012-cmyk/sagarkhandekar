@@ -20,11 +20,16 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
+      - name: Check production contact API
+        id: contact
+        run: python scripts/check_contact.py
+        env:
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT || 'https://sagarkhandekar.sagarkhandekar012.workers.dev/api/contact' }}
       - name: Generate static portfolio
         run: python build_static.py
         env:
           PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL || 'sagarkhandekar012@gmail.com' }}
-          PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
+          PUBLIC_CONTACT_ENDPOINT: ${{ steps.contact.outputs.endpoint }}
           PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY || '0x4AAAAAAGkGspL_XHdToq6s' }}
       - uses: actions/configure-pages@v5
         with:

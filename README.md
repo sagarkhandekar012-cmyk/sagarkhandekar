@@ -4,11 +4,11 @@ Python / Flask and Jinja static portfolio. The public site is hosted at https://
 
 ## Cloudflare Worker deployment (no Render)
 
-1. In Cloudflare Workers & Pages, open or create a Worker named portfolio-contact. Do not replace an existing unrelated Worker. Deploy a starter Worker, then Edit code. Replace its code with the complete contents of cloudflare/worker.js and deploy.
-2. In Worker Settings > Variables and Secrets, add BREVO_API_KEY and TURNSTILE_SECRET as Secret values. Add BREVO_SENDER_EMAIL and BREVO_RECIPIENT_EMAIL as Text values, using the verified sender and your inbox. Never share private keys or publish them in GitHub.
-3. Copy the Worker HTTPS URL (workers.dev). Confirm /health returns {"status":"ok"}.
-4. In GitHub repository Settings > Secrets and variables > Actions > Variables add PUBLIC_CONTACT_ENDPOINT = your Worker URL followed by /api/contact. PUBLIC_TURNSTILE_SITEKEY is already configured as a public default in the build.
-5. Run Deploy portfolio to GitHub Pages and test actual contact form delivery. The public website URL stays unchanged.
+1. Open the existing Worker named sagarkhandekar in Cloudflare Workers & Pages. Switch from Preview to Production. Use Edit code to deploy cloudflare/worker.js to Production, or connect this repository with root directory cloudflare, production branch main, and deploy command npx wrangler deploy. The Wrangler name matches the existing Worker and keep_vars preserves dashboard text variables.
+2. In Production Settings > Variables and Secrets, add BREVO_API_KEY and TURNSTILE_SECRET as Secret values and BREVO_SENDER_EMAIL and BREVO_RECIPIENT_EMAIL as Text values. Preview values do not automatically become production values. Never share private keys or publish them in GitHub.
+3. Verify https://sagarkhandekar.sagarkhandekar012.workers.dev/health returns {"status":"ok","contact_ready":true}. This confirms required settings exist, not actual email delivery.
+4. The production contact endpoint (https://sagarkhandekar.sagarkhandekar012.workers.dev/api/contact) and public sitekey are already configured as defaults in the Pages workflow. The workflow checks the Worker before enabling submissions. If production is not ready, direct email remains available and the form is disabled.
+5. After production is configured, rerun Deploy portfolio to GitHub Pages and verify real email delivery. The public website URL stays unchanged.
 
 Turnstile is verified server-side, with fixed hostname and action; API credentials are only accessed through Worker secrets. The recipient is fixed. This Worker uses no paid bindings, and Cloudflare and Brevo free plan usage limits apply. Turnstile mitigates automated abuse, but there is no durable application-level daily quota. Monitor usage and configure additional rate limits if needed.
 

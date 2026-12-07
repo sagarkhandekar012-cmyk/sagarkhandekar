@@ -22,7 +22,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const reply = (data, status) => respond(request, data, status);
-    if (url.pathname === "/health" && request.method === "GET") return reply({status:"ok"},200);
+    if (url.pathname === "/health" && request.method === "GET") return reply({status:"ok", contact_ready:Boolean(env.BREVO_API_KEY && env.TURNSTILE_SECRET && env.BREVO_SENDER_EMAIL && env.BREVO_RECIPIENT_EMAIL)},200);
     if (url.pathname !== "/api/contact") return reply({error:"Not found."},404);
     if (request.headers.get("Origin") !== ORIGIN) return reply({error:"Origin not allowed."},403);
     if (request.method === "OPTIONS") return reply(null,204);
