@@ -31,6 +31,17 @@ jobs:
           PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL || 'sagarkhandekar012@gmail.com' }}
           PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT || 'https://sagarkhandekar.sagarkhandekar012.workers.dev/api/contact' }}
           PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY || '0x4AAAAAAGkGspL_XHdToq6s' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record real Playwright smoke test
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          python -m http.server 8000 --bind 127.0.0.1 --directory dist > /tmp/portfolio-server.log 2>&1 &
+          for i in {1..20}; do curl --fail --silent http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
+          node scripts/record_demo.mjs
+          test -s dist/media/playwright-demo.webm
       - uses: actions/configure-pages@v5
         with:
           enablement: true

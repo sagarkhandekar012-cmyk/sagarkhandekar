@@ -25,3 +25,7 @@ Delivery and security verification are mocked; a real message must be checked af
 ## Privacy
 
 Only public project summaries are displayed. Contact messages are sent to Brevo, and Cloudflare verifies the security challenge. No API keys, private repository code or client data belong in public builds.
+
+## Public portfolio assets
+
+The static build generates resume.pdf from public_resume.py without a phone number or street address. The Postman practice collection is downloadable from static/. The Pages workflow runs a local Chromium smoke test and records a WebM demo. The recording contains only the public portfolio and never sends an email. Theme preference is saved locally in the visitor's browser. The three excluded samples (bug report, test case table and bug hunt) are not added.

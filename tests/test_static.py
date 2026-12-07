@@ -16,6 +16,10 @@ class PagesTests(unittest.TestCase):
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
             self.assertNotIn('id="contact-health"', html)
+            for value in ('href="./resume.pdf"', 'id="theme-toggle"', 'id="qa-showcase"', 'id="qa-notes"', 'id="learning"', 'Open to QA opportunities', 'playwright-demo.webm', 'qa-practice.postman_collection.json'):
+                self.assertIn(value, html)
+            self.assertTrue((out / "resume.pdf").read_bytes().startswith(b"%PDF"))
+            self.assertTrue((out / "static" / "qa-practice.postman_collection.json").is_file())
             self.assertIn('name="company"', html)
             self.assertIn('type="file" name="attachment"', html)
             self.assertIn('accept=".pdf,.doc,.docx"', html)

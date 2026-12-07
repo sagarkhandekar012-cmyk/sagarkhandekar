@@ -1,6 +1,23 @@
 "use strict";
 document.addEventListener("DOMContentLoaded", () => {
   const get = id => document.getElementById(id);
+  const toggle = get("theme-toggle");
+  if (toggle) {
+    function setTheme(mode) {
+      document.documentElement.dataset.colorMode = mode;
+      toggle.setAttribute("aria-pressed", String(mode === "dark"));
+      toggle.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      toggle.textContent = mode === "dark" ? "☀ Light mode" : "◐ Dark mode";
+    }
+    let saved = "light";
+    try { saved = localStorage.getItem("portfolio-theme") === "dark" ? "dark" : "light"; } catch (_) {}
+    setTheme(saved);
+    toggle.addEventListener("click", () => {
+      const mode = document.documentElement.dataset.colorMode === "dark" ? "light" : "dark";
+      setTheme(mode);
+      try { localStorage.setItem("portfolio-theme", mode); } catch (_) {}
+    });
+  }
   const checks = {
     navigation: () => Array.from(document.querySelectorAll('nav a[href^="#"]')).every(a => get(a.getAttribute("href").slice(1))),
     sections: () => ["about","experience","skills","work","automation","credentials","contact"].every(id => get(id)),

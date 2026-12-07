@@ -1,13 +1,15 @@
 import base64
+import io
 import os
 import re
 import secrets
 import time
-from flask import Flask, render_template, request, session, flash, redirect, url_for
+from flask import Flask, render_template, request, session, flash, redirect, url_for, send_file
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from dotenv import load_dotenv
 import requests
+from public_resume import create_resume
 from brevo_contact import contact_api, credentials_ready, validate_fields, send_message, validate_attachment, MAX_FILE
 
 load_dotenv()
@@ -72,6 +74,13 @@ def contact():
     except (requests.RequestException, ValueError):
         pass
     return finish("Message could not be submitted. Please retry or use direct email.")
+
+@app.get("/resume.pdf")
+def resume_pdf():
+    output = io.BytesIO()
+    create_resume(output)
+    output.seek(0)
+    return send_file(output, mimetype="application/pdf", as_attachment=True, download_name="Sagar_Khandekar_Resume.pdf")
 
 @app.get("/health")
 def health():

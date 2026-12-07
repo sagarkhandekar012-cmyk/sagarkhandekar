@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 import shutil
 from flask import render_template
 from app import app, GITHUB
+from public_resume import create_resume
 
 ROOT = Path(__file__).resolve().parent
 
@@ -23,6 +24,7 @@ def build(destination=None):
     html = html.replace('href="/static/', 'href="./static/')
     (destination / "index.html").write_text(html, encoding="utf-8")
     shutil.copytree(ROOT / "static", destination / "static", dirs_exist_ok=True)
+    create_resume(str(destination / "resume.pdf"))
     (destination / ".nojekyll").touch()
     return destination
 
