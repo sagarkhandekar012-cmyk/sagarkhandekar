@@ -63,6 +63,12 @@ class PagesTests(unittest.TestCase):
             self.assertNotIn('<img class="profile-logo"', html)
             self.assertNotIn('src="/static/', html)
             self.assertTrue((out / "static" / "favicon.svg").is_file())
+            self.assertIn('property="og:image" content="https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/static/social-preview.png"', html)
+            self.assertIn('property="og:url" content="https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/"', html)
+            self.assertIn('name="twitter:card" content="summary_large_image"', html)
+            preview = (out / "static" / "social-preview.png").read_bytes()
+            self.assertEqual(preview[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual((int.from_bytes(preview[16:20], "big"), int.from_bytes(preview[20:24], "big")), (1200, 630))
             self.assertEqual(html.count('class="certificate-link"'), 3)
             for marker in ('class="tech-marquee"', 'class="panel visual-card bug-visual"', 'class="about-visual"', 'class="contact-visual"', 'class="featured-brand"', 'Open to Work — Preferred Locations', 'Navi Mumbai', 'Pune', 'Hyderabad', 'Bengaluru', 'Chennai', 'class="location-title"', 'class="nav-resume"'):
                 self.assertIn(marker, html)
