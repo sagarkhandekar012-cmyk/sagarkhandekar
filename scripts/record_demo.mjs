@@ -73,9 +73,16 @@ try {
   assert.ok(await page.locator("#contact-name").evaluate(el=>Number(getComputedStyle(el.closest("label")).fontWeight)>=600));
   assert.equal(await page.locator(".proof-strip > div").count(),3);
   assert.equal(await page.locator(".nav-resume").getAttribute("href"),"./resume.pdf?v=67dd7080");
-  await page.locator(".marquee-toggle").click();
-  assert.equal(await page.locator(".marquee-toggle").getAttribute("aria-pressed"),"true");
-  await page.locator(".marquee-toggle").click();
+  assert.equal(await page.locator(".marquee-toggle").count(),0);
+  assert.equal(await page.locator(".section-motion").count(),11);
+  const scene=page.locator('[data-motion-scene="skills"]');
+  await scene.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('[data-motion-scene="skills"]').classList.contains("motion-active"));
+  const orbit=scene.locator(".motion-rotate");
+  assert.equal(await orbit.evaluate(el=>getComputedStyle(el).animationName),"qa-orbit");
+  const angle=await orbit.evaluate(el=>getComputedStyle(el).transform);
+  await page.waitForFunction(before=>getComputedStyle(document.querySelector('[data-motion-scene="skills"] .motion-rotate')).transform!==before,angle);
+  assert.ok(await page.locator(".section-motion").evaluateAll(items=>new Set(items.map(el=>el.dataset.motionScene)).size===11));
   assert.equal(await page.locator(".skill-mark svg").count(),6);
   assert.equal(await page.locator(".certificate-link").count(),3);
   assert.equal(await page.getByRole("link",{name:"Download collection",exact:false}).count(),0);
@@ -121,6 +128,7 @@ try {
   await phone.goto(base,{waitUntil:"domcontentloaded"});
   await phone.locator(".crystal-stage.canvas-ready").waitFor();
   assert.ok(await phone.locator("#qa-crystal").isVisible());
+  assert.equal(await phone.locator(".section-motion").count(),11);
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+91");
   await phone.locator("#contact-country_code").selectOption({label:"Australia (+61)"});
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+61");
@@ -147,6 +155,7 @@ try {
   await still.goto(base,{waitUntil:"domcontentloaded"});
   await still.locator(".crystal-stage.canvas-ready").waitFor();
   assert.equal(await still.locator("#crystal-motion").getAttribute("aria-pressed"),"true");
+  assert.equal(await still.locator(".section-motion-skills .motion-rotate").evaluate(el=>getComputedStyle(el).animationName),"none");
   const stillImage=await still.locator("#qa-crystal").evaluate(el=>el.toDataURL());
   await still.waitForTimeout(160);
   assert.equal(await still.locator("#qa-crystal").evaluate(el=>el.toDataURL()),stillImage);

@@ -15,12 +15,16 @@ document.addEventListener("DOMContentLoaded",()=>{
   const updateProgress=()=>{const max=root.scrollHeight-window.innerHeight;if(progress)progress.style.transform="scaleX("+Math.max(0,Math.min(1,max>0?window.scrollY/max:0))+")";scrollQueued=false;};
   window.addEventListener("scroll",()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(updateProgress);}},{passive:true});
   window.addEventListener("resize",updateProgress);updateProgress();
+  const scenes=document.querySelectorAll(".section-motion, .project-cover");
   if("IntersectionObserver" in window){
+    const activeScenes=new IntersectionObserver(entries=>{for(const entry of entries)entry.target.classList.toggle("motion-active",entry.isIntersecting);},{threshold:0});
+    scenes.forEach(el=>activeScenes.observe(el));
     const reveal=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){if(!paused)entry.target.classList.add("motion-revealed");reveal.unobserve(entry.target);}}},{threshold:.12});
     document.querySelectorAll("main>section:not(.hero)>h2, main>section:not(.hero)>.intro, .skill-card h3, .project-card-body h3, .feature .featured-brand").forEach(el=>reveal.observe(el));
     new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)start();else{cancelAnimationFrame(raf);raf=0;}},{threshold:0}).observe(stage);
   }
-  if(!ctx){button.textContent=paused?"Resume motion":"Pause motion";return;}
+  if(!("IntersectionObserver" in window))scenes.forEach(el=>el.classList.add("motion-active"));
+  if(!ctx)return;
   // A deterministic triangulated crystal, projected and lit in software.
   const vertices=[],faces=[],N=12;
   vertices.push([0,-1.55,0]);

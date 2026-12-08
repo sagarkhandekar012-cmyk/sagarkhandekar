@@ -18,14 +18,13 @@ document.addEventListener("DOMContentLoaded", () => {
   let queued=false;
   function scheduleActive(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;activeSection();});}}
   window.addEventListener("scroll",scheduleActive,{passive:true});window.addEventListener("resize",scheduleActive);activeSection();
-  const marquee=document.querySelector(".tech-marquee"),motion=marquee?.querySelector(".marquee-toggle");
+  const marquee=document.querySelector(".tech-marquee");
   if(marquee){
     const viewport=marquee.querySelector(".marquee-window"),track=marquee.querySelector(".marquee-track"),group=marquee.querySelector(".marquee-group");
     const sizeBrands=()=>{const w=viewport.clientWidth;if(!w)return;group.style.setProperty("--brand-row-width",(w+100)+"px");track.style.setProperty("--brand-travel",Math.max(0,group.scrollWidth-w)+"px");};
     sizeBrands();if("ResizeObserver" in window)new ResizeObserver(sizeBrands).observe(viewport);else window.addEventListener("resize",sizeBrands);
     document.fonts?.ready.then(sizeBrands);
   }
-  if(motion)motion.addEventListener("click",()=>{const paused=marquee.classList.toggle("is-paused");motion.setAttribute("aria-pressed",String(paused));motion.textContent=paused?"Resume motion":"Pause motion";});
   const toggle = get("theme-toggle");
   if (toggle) {
     function setTheme(mode) {

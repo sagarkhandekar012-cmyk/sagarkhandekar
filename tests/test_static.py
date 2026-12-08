@@ -39,6 +39,10 @@ class PagesTests(unittest.TestCase):
             self.assertIn('id="crystal-motion"', html)
             self.assertEqual(html.count('class="tech-item"'), 8)
             self.assertEqual(html.count('class="marquee-group"'), 1)
+            self.assertNotIn('class="marquee-toggle"', html)
+            self.assertEqual(html.count('data-motion-scene="'), 11)
+            for section in ("skills", "work", "automation", "experience", "about", "qa-lab", "qa-showcase", "qa-notes", "learning", "credentials", "contact"):
+                self.assertIn('data-motion-scene="' + section + '"', html)
             self.assertNotIn('class="tech-symbol', html)
             for brand in ("playwright", "selenium", "postman", "java", "typescript", "githubactions", "jira", "k6"):
                 self.assertIn('./static/brands/' + brand + '.svg', html)
