@@ -114,3 +114,14 @@ html.motion-paused .motion-revealed,html.motion-paused .hero-copy>*,html.motion-
 .crystal-motion span{display:block}
 .crystal-viewport{min-height:0}
 @media(max-width:680px){.crystal-top-end{gap:6px}.crystal-top{gap:6px}.crystal-motion{width:28px;height:28px}}
+
+/* Genuine brand artwork, served locally. A single row moves back and forth without duplicate logos. */
+.marquee-window{overflow:hidden;min-width:0}
+.marquee-track{width:max-content;max-width:none;animation:brand-sweep 15s ease-in-out infinite alternate;will-change:transform}
+.marquee-group{min-width:var(--brand-row-width,0px);width:max-content;justify-content:space-between;gap:36px;padding:6px 0}
+.tech-item .tech-logo{display:block;width:36px;height:36px;object-fit:contain;flex:0 0 36px;background:none}
+.featured-brand .playwright-mark{object-fit:contain;display:block}
+@keyframes brand-sweep{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--brand-travel,0px)))}}
+.marquee-window:focus-within .marquee-track,.marquee-window:hover .marquee-track,.tech-marquee.is-paused .marquee-track{animation-play-state:paused}
+@media(max-width:680px){.marquee-group{gap:26px}.tech-item .tech-logo{width:30px;height:30px;flex-basis:30px}}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none!important;transform:none;will-change:auto}.marquee-window{overflow-x:auto}.marquee-group{min-width:0}}

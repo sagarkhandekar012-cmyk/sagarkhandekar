@@ -37,6 +37,12 @@ class PagesTests(unittest.TestCase):
             self.assertIn('<svg class="profile-logo"', html)
             self.assertIn('id="qa-crystal"', html)
             self.assertIn('id="crystal-motion"', html)
+            self.assertEqual(html.count('class="tech-item"'), 8)
+            self.assertEqual(html.count('class="marquee-group"'), 1)
+            self.assertNotIn('class="tech-symbol', html)
+            for brand in ("playwright", "selenium", "postman", "java", "typescript", "githubactions", "jira", "k6"):
+                self.assertIn('./static/brands/' + brand + '.svg', html)
+                self.assertTrue((out / "static" / "brands" / (brand + ".svg")).is_file())
             self.assertNotIn('Move your pointer to explore', html)
             self.assertNotIn('Interactive 3D QA illustration · No client data', html)
             self.assertNotIn('class="crystal-bottom"', html)

@@ -63,6 +63,12 @@ try {
   assert.equal(await page.locator("#automation .repo-card:visible").count(),8);
   assert.deepEqual(await page.locator(".preferred-locations span").allTextContents(),["Mumbai","Navi Mumbai","Pune","Hyderabad","Bengaluru","Chennai"]);
   assert.equal(await page.locator(".featured-brand .playwright-mark").count(),1);
+  assert.equal(await page.locator(".marquee-group").count(),1);
+  assert.equal(await page.locator(".tech-item").count(),8);
+  assert.equal(await page.locator(".tech-symbol").count(),0);
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll("img.tech-logo")).length===9&&Array.from(document.querySelectorAll("img.tech-logo")).every(el=>el.complete&&el.naturalWidth>0));
+  assert.equal(await page.locator(".marquee-track").evaluate(el=>getComputedStyle(el).animationName),"brand-sweep");
+  assert.ok(await page.locator(".marquee-track").evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue("--brand-travel"))>0));
   assert.equal(await page.locator(".bug-visual,.about-visual,.contact-visual").count(),3);
   assert.ok(await page.locator("#contact-name").evaluate(el=>Number(getComputedStyle(el.closest("label")).fontWeight)>=600));
   assert.equal(await page.locator(".proof-strip > div").count(),3);

@@ -1,0 +1,9 @@
+Original brand icon artwork from https://github.com/devicons/devicon (MIT-licensed collection; individual marks belong to their respective owners). Used to identify tools, without implying endorsement.
+Playwright: https://github.com/devicons/devicon/blob/master/icons/playwright/playwright-original.svg (blob 3065efc7a2156a5ad5f705e1ddb54f5aad308f41)
+Selenium: https://github.com/devicons/devicon/blob/master/icons/selenium/selenium-original.svg (blob cfce67d8597a1099bc590f2cb40af7f5d8107e32)
+Postman: https://github.com/devicons/devicon/blob/master/icons/postman/postman-original.svg (blob 0ba61b3468b0cbbce7a1345c65b25d43f438c7ad)
+Java: https://github.com/devicons/devicon/blob/master/icons/java/java-original.svg (blob 051bf254ad782820627890ef2b0e06fbae63dc6e)
+TypeScript: https://github.com/devicons/devicon/blob/master/icons/typescript/typescript-original.svg (blob e1db5f196597f0815d315dfacf4191bb3df75fa4)
+GitHub Actions: https://github.com/devicons/devicon/blob/master/icons/githubactions/githubactions-original.svg (blob 2929e024f398fda63873ff5e94ec8d3e9833948f)
+Jira: https://github.com/devicons/devicon/blob/master/icons/jira/jira-original.svg (blob 400b99ab2a0a3969e4bea4ac1c1eebbfc65d0cd8)
+k6: https://github.com/devicons/devicon/blob/master/icons/k6/k6-original.svg (blob 5be39f94ed5b13fe8da6df2d4446df8ef085b1e7)
