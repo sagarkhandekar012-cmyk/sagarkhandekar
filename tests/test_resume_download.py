@@ -1,4 +1,4 @@
-import hashlib
+from pathlib import Path
 import unittest
 from app import app
 
@@ -11,6 +11,6 @@ class ResumeDownloadTests(unittest.TestCase):
                 self.assertEqual(response.mimetype, "application/pdf")
                 self.assertIn("attachment", response.headers["Content-Disposition"])
                 self.assertIn("Sagar_Khandekar_Resume.pdf", response.headers["Content-Disposition"])
-                self.assertEqual(hashlib.sha256(response.data).hexdigest(), "67dd708064bcd1c3ff7d79acbedd9c98c86ca821cab84bcb6779bda5d75a212a")
+                self.assertEqual(response.data, (Path(__file__).resolve().parents[1] / "resume.pdf").read_bytes())
             finally:
                 response.close()

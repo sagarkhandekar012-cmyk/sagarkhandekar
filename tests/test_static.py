@@ -1,4 +1,5 @@
 import hashlib
+import shutil
 import tempfile
 from pathlib import Path
 import unittest
@@ -6,6 +7,25 @@ from unittest.mock import patch
 from build_static import build
 
 class PagesTests(unittest.TestCase):
+    def test_replacing_resume_updates_download_and_version(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "source"
+            source.mkdir()
+            shutil.copytree(root / "static", source / "static")
+            for name in ("sitemap.xml", "google5a429d88a1f95873.html"):
+                shutil.copyfile(root / name, source / name)
+            with patch("build_static.ROOT", source):
+                versions = []
+                for resume in (b"%PDF-1.4\nfirst", b"%PDF-1.4\nreplacement"):
+                    (source / "resume.pdf").write_bytes(resume)
+                    out = build(Path(temp) / "output")
+                    version = hashlib.sha256(resume).hexdigest()[:8]
+                    versions.append(version)
+                    self.assertEqual((out / "resume.pdf").read_bytes(), resume)
+                    self.assertEqual((out / "index.html").read_text(encoding="utf-8").count(f'href="./resume.pdf?v={version}"'), 2)
+                self.assertNotEqual(*versions)
+
     def test_static_build(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict("os.environ", {
             "PUBLIC_EMAIL": "qa@example.com", "PUBLIC_CONTACT_ENDPOINT": "https://example.com/api/contact",
@@ -44,11 +64,11 @@ class PagesTests(unittest.TestCase):
             self.assertEqual(labels, [f"{i:02d}" for i in range(1, 13)])
             self.assertNotIn("00 / INTERACTIVE QA LAB", html)
             self.assertNotIn('id="contact-health"', html)
-            for value in ('href="./resume.pdf?v=67dd7080"', 'id="theme-toggle"', 'id="qa-showcase"', 'id="qa-notes"', 'id="learning"', 'Open to QA opportunities', 'playwright-demo.webm'):
+            for value in ('id="theme-toggle"', 'id="qa-showcase"', 'id="qa-notes"', 'id="learning"', 'Open to QA opportunities', 'playwright-demo.webm'):
                 self.assertIn(value, html)
             self.assertIn('download="Sagar_Khandekar_Resume.pdf"', html)
             expected = (Path(__file__).resolve().parents[1] / "resume.pdf").read_bytes()
-            self.assertEqual(hashlib.sha256(expected).hexdigest(), "67dd708064bcd1c3ff7d79acbedd9c98c86ca821cab84bcb6779bda5d75a212a")
+            self.assertEqual(html.count(f'href="./resume.pdf?v={hashlib.sha256(expected).hexdigest()[:8]}"'), 2)
             self.assertEqual((out / "resume.pdf").read_bytes(), expected)
             self.assertFalse((out / "static" / "qa-practice.postman_collection.json").is_file())
             self.assertNotIn("Download collection", html)

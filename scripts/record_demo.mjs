@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {mkdir,readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 const base=process.env.DEMO_URL || "http://127.0.0.1:8000";
+const resume=await readFile(new URL("../resume.pdf", import.meta.url));
+const resumeHash=createHash("sha256").update(resume).digest("hex");
 await mkdir("dist/media",{recursive:true});
 const browser=await chromium.launch({headless:true});
 let context;
@@ -99,7 +101,7 @@ try {
   const download = await downloadPromise;
   assert.equal(download.suggestedFilename(), "Sagar_Khandekar_Resume.pdf");
   const downloaded = await download.path();
-  assert.equal(createHash("sha256").update(await readFile(downloaded)).digest("hex"), "67dd708064bcd1c3ff7d79acbedd9c98c86ca821cab84bcb6779bda5d75a212a");
+  assert.equal(createHash("sha256").update(await readFile(downloaded)).digest("hex"), resumeHash);
   assert.equal(await page.locator("header .brand-name").innerText(),"Sagar Rajaram Khandekar.");
   assert.equal(await page.locator("svg.profile-logo").count(),1);
   assert.equal(await page.locator("svg.profile-logo").isVisible(),true);
@@ -127,7 +129,7 @@ try {
   assert.equal(await page.locator(".bug-visual,.about-visual,.contact-visual").count(),3);
   assert.ok(await page.locator("#contact-name").evaluate(el=>Number(getComputedStyle(el.closest("label")).fontWeight)>=600));
   assert.equal(await page.locator(".proof-strip > div").count(),3);
-  assert.equal(await page.locator(".nav-resume").getAttribute("href"),"./resume.pdf?v=67dd7080");
+  assert.equal(await page.locator(".nav-resume").getAttribute("href"),`./resume.pdf?v=${resumeHash.slice(0,8)}`);
   assert.equal(await page.locator(".marquee-toggle").count(),0);
   assert.equal(await page.locator(".section-motion").count(),12);
   const scene=page.locator('[data-motion-scene="skills"]');
