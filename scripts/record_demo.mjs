@@ -43,6 +43,18 @@ try {
   await page.waitForFunction(()=>document.querySelector('nav a[href="#skills"]').getAttribute("aria-current")==="location");
   await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
   assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
+  const siteHeading=page.locator("#skills h2");
+  await siteHeading.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.getElementById("site-pointer-canvas").width>0);
+  const headingText=await siteHeading.textContent();
+  const hb=await siteHeading.boundingBox();
+  await page.mouse.move(hb.x+Math.min(72,hb.width/3),hb.y+hb.height/2);
+  await page.waitForFunction(()=>document.querySelector("#skills h2 .pointer-letter"));
+  await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x")))>1));
+  assert.equal(await siteHeading.textContent(),headingText);
+  assert.ok(await page.locator("#site-pointer-canvas").evaluate(el=>getComputedStyle(el).pointerEvents==="none"&&el.getContext("2d").getImageData(0,0,el.width,el.height).data.some((v,i)=>i%4===3&&v>0)));
+  await page.mouse.move(5,5);
+  await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].every(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x"))||0)<.1));
   const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
   assert.deepEqual(sectionLabels.map(label=>label.slice(0,2)),Array.from({length:11},(_,i)=>String(i+1).padStart(2,"0")));
   const spacing=await page.locator("main > section:not(.hero)").evaluateAll(sections=>sections.map(el=>{const s=getComputedStyle(el);return {id:el.id,top:parseFloat(s.paddingTop),bottom:parseFloat(s.paddingBottom),border:parseFloat(s.borderTopWidth),gap:el.previousElementSibling?.matches("section:not(.hero)")?Math.abs(el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom):0};}));
@@ -173,6 +185,7 @@ try {
   await still.locator(".crystal-stage.canvas-ready").waitFor();
   assert.equal(await still.locator("#crystal-motion").getAttribute("aria-pressed"),"true");
   assert.equal(await still.locator("#hero-pointer-canvas").evaluate(el=>getComputedStyle(el).display),"none");
+  assert.equal(await still.locator("#site-pointer-canvas").evaluate(el=>getComputedStyle(el).display),"none");
   assert.equal(await still.locator(".section-motion-skills .motion-rotate").evaluate(el=>getComputedStyle(el).animationName),"none");
   const stillImage=await still.locator("#qa-crystal").evaluate(el=>el.toDataURL());
   await still.waitForTimeout(160);

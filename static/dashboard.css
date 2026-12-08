@@ -208,3 +208,13 @@ html.motion-paused .hero-letter{translate:none!important;rotate:none!important;t
 html.motion-paused .hero-interactive:before,html.motion-paused #hero-pointer-canvas{display:none}
 @media(pointer:coarse),(prefers-reduced-motion:reduce){.hero-interactive:before,#hero-pointer-canvas{display:none}.hero h1 .hero-letter{translate:none!important;rotate:none!important;text-shadow:none!important}.motion-enhanced .hero-interactive>p,.motion-enhanced .hero-interactive>h1{animation:none!important;opacity:1;transform:none}}
 @media print{#hero-pointer-canvas,.hero-interactive:before{display:none!important}.hero h1 .hero-letter{translate:none!important;rotate:none!important;text-shadow:none!important;color:inherit!important}}
+
+/* Site-wide pointer interaction. Overlay never captures clicks or changes layout. */
+#site-pointer-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:31;pointer-events:none;display:block}
+.pointer-word{display:inline-block;white-space:nowrap;color:inherit;font:inherit;letter-spacing:inherit}
+.pointer-letter{display:inline-block;color:inherit;font:inherit;letter-spacing:inherit;translate:var(--site-letter-x,0px) var(--site-letter-y,0px);rotate:var(--site-letter-r,0deg);transform-origin:center;transition:color .2s;text-shadow:0 0 var(--site-letter-glow,0px) #00937945}
+.pointer-letter.site-pointer-hot{color:#007b68}
+html[data-color-mode="dark"] .pointer-letter.site-pointer-hot{color:#8bf5dd}
+html.motion-paused #site-pointer-canvas{display:none}
+html.motion-paused .pointer-letter{translate:none!important;rotate:none!important;text-shadow:none!important;color:inherit!important}
+@media(pointer:coarse),(prefers-reduced-motion:reduce),print{#site-pointer-canvas{display:none!important}.pointer-letter{translate:none!important;rotate:none!important;text-shadow:none!important;color:inherit!important}}
