@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   let paused=reduced.matches,visible=true,raf=0,last=0,time=0,width=0,height=0,px=0,py=0,tx=0,ty=0;
   const ctx=canvas.getContext("2d",{alpha:true});
   const updateButton=()=>{root.classList.toggle("motion-paused",paused);button.querySelector("span").textContent=paused?"▶":"Ⅱ";button.title=paused?"Resume animations":"Pause animations";button.setAttribute("aria-pressed",String(paused));button.setAttribute("aria-label",paused?"Resume portfolio animations":"Pause portfolio animations");};
-  const setPause=value=>{paused=value;updateButton();if(paused){cancelAnimationFrame(raf);raf=0;if(ctx)draw();}else start();};
+  const setPause=value=>{paused=value;updateButton();document.dispatchEvent(new Event("portfolio-motion-change"));if(paused){cancelAnimationFrame(raf);raf=0;if(ctx)draw();}else start();};
   button.addEventListener("click",()=>setPause(!paused));
   reduced.addEventListener?.("change",event=>setPause(event.matches));
   updateButton();
@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const updateProgress=()=>{const max=root.scrollHeight-window.innerHeight;if(progress)progress.style.transform="scaleX("+Math.max(0,Math.min(1,max>0?window.scrollY/max:0))+")";scrollQueued=false;};
   window.addEventListener("scroll",()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(updateProgress);}},{passive:true});
   window.addEventListener("resize",updateProgress);updateProgress();
-  const scenes=document.querySelectorAll(".section-motion, .project-cover");
+  const scenes=document.querySelectorAll(".section-motion, .project-cover, .tech-marquee, .bug-visual, .about-visual, .contact-visual, .workflow-stages");
   if("IntersectionObserver" in window){
     const activeScenes=new IntersectionObserver(entries=>{for(const entry of entries)entry.target.classList.toggle("motion-active",entry.isIntersecting);},{threshold:0});
     scenes.forEach(el=>activeScenes.observe(el));
@@ -60,12 +60,15 @@ document.addEventListener("DOMContentLoaded",()=>{
     for(let i=0;i<13;i++){const a=i*2.399+time*.13,r=scale*(1.24+(i%4)*.16),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.82;ctx.fillStyle="rgba(143,235,211,"+(.17+(i%3)*.1)+")";ctx.beginPath();ctx.arc(x,y,i%4===0?1.5:.75,0,Math.PI*2);ctx.fill();}
     stage.classList.add("canvas-ready");
   }
-  function resize(){const rect=canvas.getBoundingClientRect();width=Math.round(rect.width);height=Math.round(rect.height);if(!width||!height)return;const ratio=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw();}
-  function frame(now){raf=0;if(paused||!visible||document.hidden)return;const elapsed=last?Math.min(.05,(now-last)/1000):0;last=now;time+=elapsed;px+=(tx-px)*.065;py+=(ty-py)*.065;draw();raf=requestAnimationFrame(frame);}
+  function resize(){const rect=canvas.getBoundingClientRect();width=Math.round(rect.width);height=Math.round(rect.height);if(!width||!height)return;const ratio=Math.min(1.5,window.devicePixelRatio||1);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw();}
+  function frame(now){raf=0;if(paused||!visible||document.hidden)return;if(last&&now-last<30){raf=requestAnimationFrame(frame);return;}const elapsed=last?Math.min(.08,(now-last)/1000):0;last=now;time+=elapsed;px+=(tx-px)*.065;py+=(ty-py)*.065;draw();raf=requestAnimationFrame(frame);}
   function start(){if(!paused&&visible&&!document.hidden&&!raf){last=0;raf=requestAnimationFrame(frame);}}
   stage.addEventListener("pointermove",event=>{if(paused)return;const box=stage.getBoundingClientRect();tx=clamp((event.clientX-box.left)/box.width*2-1,-1,1);ty=clamp((event.clientY-box.top)/box.height*2-1,-1,1);});
   stage.addEventListener("pointerleave",()=>{tx=0;ty=0;});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else start();});
+  const suspend=()=>{cancelAnimationFrame(raf);raf=0;last=0;};
+  const restore=()=>{if(!document.hidden){suspend();const rect=stage.getBoundingClientRect();visible=rect.bottom>0&&rect.top<window.innerHeight;resize();start();}};
+  const visibility=()=>{root.classList.toggle("page-inactive",document.hidden);if(document.hidden)suspend();else restore();};
+  document.addEventListener("visibilitychange",visibility);window.addEventListener("pagehide",suspend);window.addEventListener("pageshow",restore);window.addEventListener("focus",restore);visibility();
   if("ResizeObserver" in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener("resize",resize);
   resize();start();
 });

@@ -5,6 +5,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const button = document.getElementById("contact-submit");
   if (!form || !status || !button) return;
   let busy = false;
+  const security = document.getElementById("contact-security");
+  // The contact challenge is loaded only when someone approaches or uses the form.
+  // Keep server-side token verification and the existing submit path unchanged.
+  if (security) {
+    let loading=false, rendered=false, observer;
+    const loadSecurity=()=>{
+      if(loading||rendered)return;
+      loading=true;
+      const render=()=>{
+        try {
+          if(!window.turnstile)throw new Error("Challenge unavailable");
+          window.turnstile.render(security,{sitekey:security.dataset.sitekey,action:security.dataset.action,theme:security.dataset.theme,size:security.dataset.size});
+          rendered=true;observer?.disconnect();
+        } catch(error){loading=false;security.textContent="Security check unavailable. Please use direct email or try again.";}
+      };
+      if(window.turnstile){render();return;}
+      const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;
+      script.onload=()=>{if(window.turnstile?.ready)window.turnstile.ready(render);else render();};
+      script.onerror=()=>{loading=false;script.remove();security.textContent="Security check unavailable. Please use direct email or try again.";};
+      document.head.append(script);
+    };
+    form.addEventListener("focusin",loadSecurity);
+    form.addEventListener("pointerdown",loadSecurity,{passive:true});
+    if("IntersectionObserver" in window){observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))loadSecurity();},{rootMargin:"300px"});observer.observe(form);}
+  }
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (busy || !form.reportValidity()) return;

@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   let w=0,h=0,raf=0,last=0,x=0,y=0,oldX=0,oldY=0,active=false,glow=0,particles=[],current=null,working=new Set();
   const allowed=()=>fine.matches&&!reduce.matches&&!root.classList.contains("motion-paused")&&!document.hidden;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  function resize(){w=window.innerWidth;h=window.innerHeight;const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function resize(){w=window.innerWidth;h=window.innerHeight;const dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   function clearGlyph(g){g.x=g.y=g.r=0;g.el.classList.remove("site-pointer-hot");for(const key of ["--site-letter-x","--site-letter-y","--site-letter-r","--site-letter-glow"])g.el.style.removeProperty(key);}
   function reset(){active=false;glow=0;current=null;cancelAnimationFrame(raf);raf=0;particles=[];working.forEach(clearGlyph);working.clear();ctx.clearRect(0,0,w,h);root.classList.remove("site-pointer-active");}
   function start(){if(!raf&&allowed()){last=0;raf=requestAnimationFrame(tick);}}
@@ -41,10 +41,12 @@ document.addEventListener("DOMContentLoaded",()=>{
     ctx.clearRect(0,0,w,h);
     if(glow>.01){const light=ctx.createRadialGradient(x,y,0,x,y,150);light.addColorStop(0,"rgba("+rgb+","+(glow*.115)+")");light.addColorStop(.35,"rgba("+rgb+","+(glow*.065)+")");light.addColorStop(1,"rgba("+rgb+",0)");ctx.fillStyle=light;ctx.fillRect(Math.max(0,x-150),Math.max(0,y-150),300,300);}
     // Read all positions before writing transforms to minimize forced layouts.
-    const updates=[];
+    const updates=[];let settling=false;
     for(const g of working){const b=g.el.getBoundingClientRect(),dx=x-(b.left+b.width/2-g.x),dy=y-(b.top+b.height/2-g.y),dist=Math.hypot(dx,dy),power=active&&current?.contains(g.el)?Math.max(0,1-dist/105):0;updates.push({g,power,tx:clamp(dx*.13*power,-7,7),ty:clamp(dy*.13*power,-6,6),tr:clamp(dx*.10*power,-5,5)});}
     for(const {g,power,tx,ty,tr} of updates){
-      g.x+=(tx-g.x)*.20;g.y+=(ty-g.y)*.20;g.r+=(tr-g.r)*.20;
+      const moving=Math.abs(tx-g.x)+Math.abs(ty-g.y)+Math.abs(tr-g.r)>.08;
+      g.x=moving?g.x+(tx-g.x)*.20:tx;g.y=moving?g.y+(ty-g.y)*.20:ty;g.r=moving?g.r+(tr-g.r)*.20:tr;
+      if(moving)settling=true;
       if(!power&&Math.abs(g.x)+Math.abs(g.y)+Math.abs(g.r)<.08){clearGlyph(g);working.delete(g);continue;}
       g.el.style.setProperty("--site-letter-x",g.x.toFixed(2)+"px");g.el.style.setProperty("--site-letter-y",g.y.toFixed(2)+"px");g.el.style.setProperty("--site-letter-r",g.r.toFixed(2)+"deg");g.el.style.setProperty("--site-letter-glow",(power*6).toFixed(1)+"px");g.el.classList.toggle("site-pointer-hot",power>.48);
     }
@@ -53,10 +55,10 @@ document.addEventListener("DOMContentLoaded",()=>{
       else if(p.kind===1){ctx.strokeRect(p.x-2,p.y-2,4,4);}else{ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,Math.PI*2);ctx.fill();}
     }
     ctx.globalAlpha=1;particles=particles.filter(p=>p.life>0);
-    if(active||glow>.01||working.size||particles.length)raf=requestAnimationFrame(tick);else reset();
+    if(settling||Math.abs((active?1:0)-glow)>.01||particles.length)raf=requestAnimationFrame(tick);else if(!active)reset();
   }
   function leave(){active=false;current=null;root.classList.remove("site-pointer-active");start();}
-  document.addEventListener("pointermove",e=>{
+  const onPointer=e=>{
     if(e.pointerType!=="mouse"||!allowed())return;
     const target=e.target instanceof Element?e.target:null;
     if(target?.closest("#hero-interactive")){if(active)leave();return;}
@@ -69,13 +71,19 @@ document.addEventListener("DOMContentLoaded",()=>{
     current=candidate&&!candidate.closest("a,button,label,input,textarea,select")?candidate:null;
     if(current)prepare(current).forEach(g=>working.add(g));
     active=true;root.classList.add("site-pointer-active");start();
-  },{passive:true});
+  };
+  document.addEventListener("pointermove",onPointer,{passive:true});
+  document.documentElement.addEventListener("pointerenter",onPointer,{passive:true});
   document.documentElement.addEventListener("pointerleave",leave);
   // Scrolling invalidates old hover geometry; the next mouse move reacquires the correct target.
   window.addEventListener("scroll",()=>{if(active)leave();},{passive:true});
   window.addEventListener("resize",()=>{reset();resize();});
   window.addEventListener("blur",reset);
   const sync=()=>{if(!allowed())reset();};reduce.addEventListener?.("change",sync);fine.addEventListener?.("change",sync);document.addEventListener("visibilitychange",sync);
-  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["class"]});
+  document.addEventListener("portfolio-motion-change",sync);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)reset();else resize();});
+  window.addEventListener("pagehide",reset);
+  window.addEventListener("focus",()=>{if(allowed()){reset();resize();}});
+  window.addEventListener("pageshow",()=>{reset();resize();});
   resize();
 });

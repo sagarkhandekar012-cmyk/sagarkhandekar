@@ -241,3 +241,13 @@ html[data-color-mode="dark"] .collab-tester{--collab-accent:#6de5ce}
 html[data-color-mode="dark"] .collab-developer{--collab-accent:#ff9281}
 @media(max-width:680px){.collab-team{grid-template-columns:1fr;gap:16px}.collab-person{padding:20px}.collab-process{padding:18px}.collab-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.collab-role{letter-spacing:0}}
 @media(max-width:360px){.collab-steps{grid-template-columns:1fr}}
+
+/* Stop off-screen and background effects, and keep the first paint readable. */
+html.page-inactive *,html.page-inactive *:before,html.page-inactive *:after{animation-play-state:paused!important}
+.motion-enhanced .tech-marquee:not(.motion-active) .marquee-track,.motion-enhanced .bug-visual:not(.motion-active) *, .motion-enhanced .about-visual:not(.motion-active) *, .motion-enhanced .contact-visual:not(.motion-active) *, .motion-enhanced .workflow-stages:not(.motion-active) li{animation-play-state:paused}
+@keyframes hero-arrive{from{opacity:.85;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.motion-enhanced .hero-copy>*,.motion-enhanced .hero-interactive>p,.motion-enhanced .hero-interactive>h1,.motion-enhanced .crystal-stage{animation-duration:.32s}
+.motion-enhanced .hero-interactive>.hero-intro{animation-delay:.08s}
+.motion-enhanced .hero-interactive>h1{animation-delay:.04s}
+.motion-enhanced .hero-interactive>.availability{animation-delay:0s}
+#contact-security{min-height:65px}

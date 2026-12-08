@@ -33,6 +33,16 @@ try {
   await page.waitForFunction(()=>document.getElementById("hero-interactive").classList.contains("pointer-active"));
   await page.waitForFunction(()=>[...document.querySelectorAll(".hero-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--letter-x")))>1));
   assert.ok(await page.locator("#hero-pointer-canvas").evaluate(el=>el.getContext("2d").getImageData(0,0,el.width,el.height).data.some((v,i)=>i%4===3&&v>0)));
+  // Cover background/foreground lifecycle even in headless Chromium, where tabs may remain visible.
+  const other=await context.newPage();await other.goto("about:blank");await other.bringToFront();
+  await page.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));});
+  await page.waitForFunction(()=>document.documentElement.classList.contains("page-inactive")&&!document.getElementById("hero-interactive").classList.contains("pointer-active"));
+  await page.bringToFront();await other.close();
+  await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));window.dispatchEvent(new Event("focus"));});
+  await page.waitForFunction(()=>!document.documentElement.classList.contains("page-inactive"));
+  await page.mouse.move(gb.x+gb.width*.7,gb.y+gb.height*.5);
+  await page.waitForFunction(()=>document.getElementById("hero-interactive").classList.contains("pointer-active"));
+  await page.waitForFunction(()=>[...document.querySelectorAll(".hero-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--letter-x")))>1));
   await page.mouse.move(5,5);
   await page.waitForFunction(()=>!document.getElementById("hero-interactive").classList.contains("pointer-active"));
   await page.waitForFunction(()=>[...document.querySelectorAll(".hero-letter")].every(el=>Math.abs(parseFloat(el.style.getPropertyValue("--letter-x"))||0)<.1));
@@ -53,6 +63,13 @@ try {
   await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x")))>1));
   assert.equal(await siteHeading.textContent(),headingText);
   assert.ok(await page.locator("#site-pointer-canvas").evaluate(el=>getComputedStyle(el).pointerEvents==="none"&&el.getContext("2d").getImageData(0,0,el.width,el.height).data.some((v,i)=>i%4===3&&v>0)));
+  await page.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));});
+  await page.waitForFunction(()=>!document.documentElement.classList.contains("site-pointer-active"));
+  await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));window.dispatchEvent(new Event("focus"));});
+  await page.mouse.move(hb.x+Math.min(80,hb.width/3),hb.y+hb.height*.65);
+  await page.waitForFunction(()=>document.documentElement.classList.contains("site-pointer-active"));
+  await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x")))>1));
+  console.log("Hero and site pointer effects recover after tab visibility changes.");
   await page.mouse.move(5,5);
   await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].every(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x"))||0)<.1));
   const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
