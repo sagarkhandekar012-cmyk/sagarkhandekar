@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   let paused=reduced.matches,visible=true,raf=0,last=0,time=0,width=0,height=0,px=0,py=0,tx=0,ty=0;
   const ctx=canvas.getContext("2d",{alpha:true});
-  const updateButton=()=>{root.classList.toggle("motion-paused",paused);button.textContent=paused?"Resume motion":"Pause motion";button.setAttribute("aria-pressed",String(paused));button.setAttribute("aria-label",paused?"Resume portfolio animations":"Pause portfolio animations");};
+  const updateButton=()=>{root.classList.toggle("motion-paused",paused);button.querySelector("span").textContent=paused?"▶":"Ⅱ";button.title=paused?"Resume animations":"Pause animations";button.setAttribute("aria-pressed",String(paused));button.setAttribute("aria-label",paused?"Resume portfolio animations":"Pause portfolio animations");};
   const setPause=value=>{paused=value;updateButton();if(paused){cancelAnimationFrame(raf);raf=0;if(ctx)draw();}else start();};
   button.addEventListener("click",()=>setPause(!paused));
   reduced.addEventListener?.("change",event=>setPause(event.matches));

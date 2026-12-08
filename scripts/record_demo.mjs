@@ -14,6 +14,8 @@ try {
   await page.locator("#home h1").waitFor();
   await page.locator(".crystal-stage.canvas-ready").waitFor();
   const crystal=page.locator("#qa-crystal");
+  assert.equal(await page.locator(".crystal-bottom,.crystal-art .art-caption").count(),0);
+  assert.equal(await page.locator(".crystal-top #crystal-motion").count(),1);
   const imageBefore=await crystal.evaluate(el=>el.toDataURL());
   await page.waitForFunction(previous=>document.getElementById("qa-crystal").toDataURL()!==previous,imageBefore);
   await page.locator("#crystal-motion").click();

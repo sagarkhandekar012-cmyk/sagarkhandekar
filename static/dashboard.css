@@ -106,3 +106,11 @@ html.motion-paused .motion-revealed,html.motion-paused .hero-copy>*,html.motion-
 @media(max-width:680px){.crystal-stage{min-height:350px;aspect-ratio:1/1.15}.crystal-top,.crystal-bottom{padding:13px 12px;font-size:13px}.crystal-viewport{min-height:235px}.crystal-hint{max-width:60%}.crystal-art .art-caption{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.motion-enhanced .hero-copy>*,.motion-enhanced .crystal-stage,.motion-enhanced .motion-revealed,.motion-enhanced .availability span{animation:none!important;opacity:1;transform:none}.reading-progress{display:none}#qa-crystal{transition:none}}
 @media print{.crystal-art.hero-art,.reading-progress{display:none!important}}
+
+/* Simplified crystal: remove the explanatory footer and keep a compact accessible control. */
+.crystal-art.hero-art{padding:0;align-self:center}
+.crystal-top-end{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.crystal-motion{display:inline-grid;place-items:center;flex-shrink:0;width:30px;height:30px;padding:0;border-radius:50%;background:transparent;border:1px solid #6b828080;font:600 15px/1 system-ui}
+.crystal-motion span{display:block}
+.crystal-viewport{min-height:0}
+@media(max-width:680px){.crystal-top-end{gap:6px}.crystal-top{gap:6px}.crystal-motion{width:28px;height:28px}}
