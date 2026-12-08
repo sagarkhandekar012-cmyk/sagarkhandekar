@@ -34,6 +34,9 @@ try {
   assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
   const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
   assert.deepEqual(sectionLabels.map(label=>label.slice(0,2)),Array.from({length:11},(_,i)=>String(i+1).padStart(2,"0")));
+  const spacing=await page.locator("main > section:not(.hero)").evaluateAll(sections=>sections.map(el=>{const s=getComputedStyle(el);return {id:el.id,top:parseFloat(s.paddingTop),bottom:parseFloat(s.paddingBottom),border:parseFloat(s.borderTopWidth),gap:el.previousElementSibling?.matches("section:not(.hero)")?Math.abs(el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom):0};}));
+  assert.ok(spacing.every(s=>s.top===34&&s.bottom===38&&s.gap<=1),JSON.stringify(spacing));
+  assert.ok(spacing.slice(1).every(s=>s.border===1),JSON.stringify(spacing));
   const smallText=await page.locator(".eyebrow,.availability,.tags span,.cover-kicker,.cover-bottom,.project .stack,.detail-list,.evidence p,.certificate-link,.phone-sublabel,.optional-mark,.lab-console>p,.check-row,.lab-ring small,.art-caption,footer").evaluateAll(elements=>elements.filter(el=>parseFloat(getComputedStyle(el).fontSize)<14).map(el=>el.textContent));
   assert.deepEqual(smallText,[]);
   const headings=await page.locator("main > section:not(.hero) > :is(h2,.eyebrow)").evaluateAll(elements=>elements.map(el=>({text:el.textContent,align:getComputedStyle(el).textAlign})));
@@ -129,6 +132,7 @@ try {
   await phone.locator(".crystal-stage.canvas-ready").waitFor();
   assert.ok(await phone.locator("#qa-crystal").isVisible());
   assert.equal(await phone.locator(".section-motion").count(),11);
+  assert.ok(await phone.locator("main > section:not(.hero)").evaluateAll(sections=>sections.every(el=>parseFloat(getComputedStyle(el).paddingTop)===26&&parseFloat(getComputedStyle(el).paddingBottom)===28)));
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+91");
   await phone.locator("#contact-country_code").selectOption({label:"Australia (+61)"});
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+61");

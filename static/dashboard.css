@@ -169,3 +169,18 @@ html.motion-paused .section-motion{animation:none!important;opacity:1;filter:non
 @media(max-width:680px){.section-motion{height:96px;margin-bottom:20px}.section-motion svg{width:100%;height:100%}}
 @media(prefers-reduced-motion:reduce){.section-motion,.section-motion *,.project-cover .cover-graphic i{animation:none!important;opacity:1;filter:none}.skill-card:hover .skill-mark{transform:none}}
 @media print{.section-motion{display:none!important}}
+
+/* Compact, consistent section rhythm with theme-aware boundaries. */
+main>section:not(.hero){padding:34px 0 38px;margin:0;border:0}
+main>section:not(.hero)+section:not(.hero){border-top:1px solid var(--line)}
+main>section:not(.hero)>.eyebrow{margin-bottom:10px}
+main>section:not(.hero)>h2{margin-bottom:20px}
+main>section:not(.hero)>.section-motion{margin-bottom:20px}
+main>section:not(.hero)>.intro{margin-bottom:22px}
+main>section:not(.hero)>p:last-child{margin-bottom:0}
+main>section.hero{padding-bottom:38px}
+.proof-strip{padding:22px 0 26px}
+.tech-marquee{margin-top:16px;padding:10px 0 18px}
+footer.shell{margin-top:0}
+@media(max-width:680px){main>section:not(.hero){padding:26px 0 28px}main>section.hero{padding-bottom:28px}main>section:not(.hero)>h2{margin-bottom:16px}main>section:not(.hero)>.section-motion{margin-bottom:16px}main>section:not(.hero)>.intro{margin-bottom:18px}.proof-strip{padding:18px 0 20px}.tech-marquee{margin-top:12px;padding-bottom:14px}}
+@media print{main>section:not(.hero){padding:16px 0;break-inside:auto}main>section.hero{padding-bottom:16px}}
