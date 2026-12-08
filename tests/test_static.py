@@ -18,6 +18,16 @@ class PagesTests(unittest.TestCase):
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
             import re
+            import json
+            import xml.etree.ElementTree as ET
+            seo = json.loads(re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S).group(1))
+            self.assertEqual(seo["@type"], "ProfilePage")
+            self.assertEqual(seo["mainEntity"]["@type"], "Person")
+            self.assertEqual(seo["mainEntity"]["name"], "Sagar Rajaram Khandekar")
+            self.assertEqual(seo["url"], "https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/")
+            self.assertIn('<meta name="robots" content="index, follow, max-image-preview:large">', html)
+            self.assertIn('<title>Sagar Rajaram Khandekar | Software Tester &amp; QA Portfolio</title>', html)
+            self.assertEqual(ET.parse(out / "sitemap.xml").findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")[0].text, "https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/")
             labels = re.findall(r'<section[^>]*id="[^"]+"[^>]*>\s*<p class="eyebrow">(\d{2}) / ', html)
             self.assertEqual(labels, [f"{i:02d}" for i in range(1, 12)])
             self.assertNotIn("00 / INTERACTIVE QA LAB", html)
