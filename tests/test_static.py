@@ -30,12 +30,16 @@ class PagesTests(unittest.TestCase):
                 self.assertIn(term, seo["mainEntity"]["knowsAbout"])
             self.assertIn("Open to QA opportunities · QA Engineer roles", html)
             self.assertIn("<span>QA Engineer</span>", html)
+            self.assertIn('id="collaboration"', html)
+            self.assertIn('href="https://abhishekrgoud.github.io/" target="_blank" rel="noopener noreferrer"', html)
+            self.assertIn("Senior Laravel Developer", html)
+            self.assertGreater(html.index('id="collaboration"'), html.index('id="contact"'))
             self.assertEqual(seo["url"], "https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/")
             self.assertIn('<meta name="robots" content="index, follow, max-image-preview:large">', html)
             self.assertIn('<title>Sagar Rajaram Khandekar | Software Tester &amp; QA Engineer Portfolio</title>', html)
             self.assertEqual(ET.parse(out / "sitemap.xml").findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")[0].text, "https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/")
             labels = re.findall(r'<section[^>]*id="[^"]+"[^>]*>\s*<p class="eyebrow">(\d{2}) / ', html)
-            self.assertEqual(labels, [f"{i:02d}" for i in range(1, 12)])
+            self.assertEqual(labels, [f"{i:02d}" for i in range(1, 13)])
             self.assertNotIn("00 / INTERACTIVE QA LAB", html)
             self.assertNotIn('id="contact-health"', html)
             for value in ('href="./resume.pdf?v=67dd7080"', 'id="theme-toggle"', 'id="qa-showcase"', 'id="qa-notes"', 'id="learning"', 'Open to QA opportunities', 'playwright-demo.webm'):
@@ -64,8 +68,8 @@ class PagesTests(unittest.TestCase):
             self.assertEqual(html.count('class="tech-item"'), 8)
             self.assertEqual(html.count('class="marquee-group"'), 1)
             self.assertNotIn('class="marquee-toggle"', html)
-            self.assertEqual(html.count('data-motion-scene="'), 11)
-            for section in ("skills", "work", "automation", "experience", "about", "qa-lab", "qa-showcase", "qa-notes", "learning", "credentials", "contact"):
+            self.assertEqual(html.count('data-motion-scene="'), 12)
+            for section in ("skills", "work", "automation", "experience", "about", "qa-lab", "qa-showcase", "qa-notes", "learning", "credentials", "contact", "collaboration"):
                 self.assertIn('data-motion-scene="' + section + '"', html)
             self.assertNotIn('class="tech-symbol', html)
             for brand in ("playwright", "selenium", "postman", "java", "typescript", "githubactions", "jira", "k6"):

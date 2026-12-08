@@ -218,3 +218,26 @@ html[data-color-mode="dark"] .pointer-letter.site-pointer-hot{color:#8bf5dd}
 html.motion-paused #site-pointer-canvas{display:none}
 html.motion-paused .pointer-letter{translate:none!important;rotate:none!important;text-shadow:none!important;color:inherit!important}
 @media(pointer:coarse),(prefers-reduced-motion:reduce),print{#site-pointer-canvas{display:none!important}.pointer-letter{translate:none!important;rotate:none!important;text-shadow:none!important;color:inherit!important}}
+
+/* Developer and QA collaboration: a closing section with a distinct, theme-aware pair of cards. */
+.collab-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.collab-person{min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:26px;border:1px solid var(--line);border-top:3px solid var(--collab-accent);border-radius:6px;background:var(--paper)}
+.collab-developer{--collab-accent:#e65b48}.collab-tester{--collab-accent:#009379}
+.collab-role{display:flex;align-items:center;gap:12px;font:650 14px/1.4 system-ui,sans-serif;color:var(--muted);margin-bottom:18px;letter-spacing:.035em}
+.collab-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:10px;background:#29363e;color:white;font:700 19px/1 system-ui;letter-spacing:-.04em;border-bottom:3px solid var(--collab-accent)}
+.collab-person h3{margin:0 0 7px;font-size:clamp(22px,2.7vw,30px);overflow-wrap:anywhere}
+.collab-job{font-size:15px;font-weight:650;color:var(--ink);margin:0 0 12px}
+.collab-person .tags{margin-bottom:20px}
+.collab-person .collab-link{margin-top:auto;white-space:normal;max-width:100%;text-align:left;padding:11px 16px}
+.collab-process{margin-top:22px;padding:24px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.collab-process h3{margin:0 0 16px}
+.collab-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0;margin:0}
+.collab-steps li{position:relative;min-width:0;padding:14px 12px;border:1px solid var(--line);background:var(--paper);border-radius:4px}
+.collab-steps li>span{display:block;color:var(--green);font:650 14px/1.4 system-ui;margin-bottom:7px}
+.collab-steps strong{display:block;font-size:17px;margin-bottom:6px}
+.collab-steps p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.collab-outcome{margin:18px 0 0;font-weight:500}
+html[data-color-mode="dark"] .collab-tester{--collab-accent:#6de5ce}
+html[data-color-mode="dark"] .collab-developer{--collab-accent:#ff9281}
+@media(max-width:680px){.collab-team{grid-template-columns:1fr;gap:16px}.collab-person{padding:20px}.collab-process{padding:18px}.collab-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.collab-role{letter-spacing:0}}
+@media(max-width:360px){.collab-steps{grid-template-columns:1fr}}

@@ -56,7 +56,12 @@ try {
   await page.mouse.move(5,5);
   await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].every(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x"))||0)<.1));
   const sectionLabels=await page.locator("main > section > .eyebrow").allTextContents();
-  assert.deepEqual(sectionLabels.map(label=>label.slice(0,2)),Array.from({length:11},(_,i)=>String(i+1).padStart(2,"0")));
+  assert.deepEqual(sectionLabels.map(label=>label.slice(0,2)),Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0")));
+  assert.equal(await page.locator("main > section").last().getAttribute("id"),"collaboration");
+  assert.equal(await page.locator("#collaboration .collab-person").count(),2);
+  assert.equal(await page.locator("#collaboration .collab-steps li").count(),4);
+  assert.equal(await page.locator("#collaboration .collab-developer a").getAttribute("href"),"https://abhishekrgoud.github.io/");
+  assert.ok(await page.locator("#collaboration .collab-team").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length===2));
   const spacing=await page.locator("main > section:not(.hero)").evaluateAll(sections=>sections.map(el=>{const s=getComputedStyle(el);return {id:el.id,top:parseFloat(s.paddingTop),bottom:parseFloat(s.paddingBottom),border:parseFloat(s.borderTopWidth),gap:el.previousElementSibling?.matches("section:not(.hero)")?Math.abs(el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom):0};}));
   assert.ok(spacing.every(s=>s.top===34&&s.bottom===38&&s.gap<=1),JSON.stringify(spacing));
   assert.ok(spacing.slice(1).every(s=>s.border===2),JSON.stringify(spacing));
@@ -101,7 +106,7 @@ try {
   assert.equal(await page.locator(".proof-strip > div").count(),3);
   assert.equal(await page.locator(".nav-resume").getAttribute("href"),"./resume.pdf?v=67dd7080");
   assert.equal(await page.locator(".marquee-toggle").count(),0);
-  assert.equal(await page.locator(".section-motion").count(),11);
+  assert.equal(await page.locator(".section-motion").count(),12);
   const scene=page.locator('[data-motion-scene="skills"]');
   await scene.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('[data-motion-scene="skills"]').classList.contains("motion-active"));
@@ -109,7 +114,7 @@ try {
   assert.equal(await orbit.evaluate(el=>getComputedStyle(el).animationName),"qa-orbit");
   const angle=await orbit.evaluate(el=>getComputedStyle(el).transform);
   await page.waitForFunction(before=>getComputedStyle(document.querySelector('[data-motion-scene="skills"] .motion-rotate')).transform!==before,angle);
-  assert.ok(await page.locator(".section-motion").evaluateAll(items=>new Set(items.map(el=>el.dataset.motionScene)).size===11));
+  assert.ok(await page.locator(".section-motion").evaluateAll(items=>new Set(items.map(el=>el.dataset.motionScene)).size===12));
   assert.equal(await page.locator(".skill-mark svg").count(),6);
   assert.equal(await page.locator(".certificate-link").count(),3);
   assert.equal(await page.getByRole("link",{name:"Download collection",exact:false}).count(),0);
@@ -155,7 +160,8 @@ try {
   await phone.goto(base,{waitUntil:"domcontentloaded"});
   await phone.locator(".crystal-stage.canvas-ready").waitFor();
   assert.ok(await phone.locator("#qa-crystal").isVisible());
-  assert.equal(await phone.locator(".section-motion").count(),11);
+  assert.equal(await phone.locator(".section-motion").count(),12);
+  assert.ok(await phone.locator("#collaboration .collab-team").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length===1));
   assert.ok(await phone.locator("main > section:not(.hero)").evaluateAll(sections=>sections.every(el=>parseFloat(getComputedStyle(el).paddingTop)===26&&parseFloat(getComputedStyle(el).paddingBottom)===28)));
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+91");
   await phone.locator("#contact-country_code").selectOption({label:"Australia (+61)"});
