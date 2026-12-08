@@ -172,7 +172,11 @@ html.motion-paused .section-motion{animation:none!important;opacity:1;filter:non
 
 /* Compact, consistent section rhythm with theme-aware boundaries. */
 main>section:not(.hero){padding:34px 0 38px;margin:0;border:0}
-main>section:not(.hero)+section:not(.hero){border-top:1px solid var(--line)}
+main>section:not(.hero)+section:not(.hero){border-top:2px solid var(--section-divider,#a4a9ad)}
+:root{--section-divider:#a4a9ad}
+html[data-color-mode="dark"]{--section-divider:#62778b}
+.proof-strip{border-top:2px solid var(--section-divider);border-bottom:2px solid var(--section-divider)}
+.tech-marquee{border-bottom:2px solid var(--section-divider)}
 main>section:not(.hero)>.eyebrow{margin-bottom:10px}
 main>section:not(.hero)>h2{margin-bottom:20px}
 main>section:not(.hero)>.section-motion{margin-bottom:20px}
