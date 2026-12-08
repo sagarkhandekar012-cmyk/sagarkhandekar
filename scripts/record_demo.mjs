@@ -38,6 +38,16 @@ try {
   assert.equal(await page.locator("svg.profile-logo text").textContent(),"SK");
   assert.ok(await page.locator("svg.profile-logo").evaluate(el=>el.getBoundingClientRect().width>=32 && el.getBoundingClientRect().height>=32));
   assert.equal(await page.locator("#work .professional-card .project-card-body").count(),4);
+  const repos=page.locator("#automation .repo-card");
+  assert.equal(await repos.count(),8);
+  assert.ok(await repos.evaluateAll(cards=>cards.every(card=>card.querySelectorAll("h3").length===1 && !card.querySelector(".repo-cover strong") && card.querySelector(".repo-card-body .repo-source") && getComputedStyle(card).borderTopWidth==="1px")));
+  assert.ok(await repos.evaluateAll(cards=>Math.max(...cards.map(c=>c.offsetHeight))-Math.min(...cards.map(c=>c.offsetHeight))<=2));
+  assert.ok(await repos.evaluateAll(cards=>cards.every(card=>{const link=card.querySelector(".repo-source");return Math.abs(card.getBoundingClientRect().bottom-link.getBoundingClientRect().bottom-25)<=2})));
+  await page.locator("#repo-search").fill("k6");
+  assert.equal(await page.locator("#automation .repo-card:visible").count(),1);
+  assert.equal(await page.locator("#repo-count").textContent(),"1 of 8 repositories");
+  await page.locator("#repo-search").fill("");
+  assert.equal(await page.locator("#automation .repo-card:visible").count(),8);
   assert.deepEqual(await page.locator(".preferred-locations span").allTextContents(),["Mumbai","Navi Mumbai","Pune","Hyderabad","Bengaluru","Chennai"]);
   assert.equal(await page.locator(".featured-brand .playwright-mark").count(),1);
   assert.equal(await page.locator(".bug-visual,.about-visual,.contact-visual").count(),3);
@@ -97,6 +107,10 @@ try {
   assert.equal(await phone.locator("html").getAttribute("data-color-mode"),"dark");
   assert.ok(await phone.locator(".nav-resume").isVisible());
   assert.ok(await phone.locator("svg.profile-logo").isVisible());
+  assert.ok(await phone.locator("#automation .repo-card-body").count()===8);
+  await phone.locator("#repo-search").fill("k6");
+  assert.equal(await phone.locator("#automation .repo-card:visible").count(),1);
+  await phone.locator("#repo-search").fill("");
   assert.equal(await phone.locator(".preferred-locations span").count(),6);
   assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
   await phone.reload({waitUntil:"domcontentloaded"});

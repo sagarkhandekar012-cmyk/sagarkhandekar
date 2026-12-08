@@ -63,3 +63,18 @@ html[data-color-mode="dark"] .navlinks a[aria-current="location"]{color:#6de5ce;
 @media(max-width:680px){header .logo{gap:9px}header .profile-logo{width:32px;height:32px;flex-basis:32px}.navlinks{gap:8px 12px}.navlinks a{padding:3px 0}.proof-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.proof-strip strong{font-size:clamp(20px,6vw,27px)}.proof-strip span{font-size:14px;overflow-wrap:anywhere}#work .projects{grid-template-columns:1fr}.project-card-body{padding:20px}.marquee-group{gap:20px;padding-right:20px}.featured-brand .playwright-mark{width:48px;height:42px;flex-basis:48px}.featured-brand h3{font-size:28px}.contact-visual{margin-bottom:16px}.about-visual{margin-top:0}}
 @media(prefers-reduced-motion:reduce){.marquee-track,.magnifier,.bug-target,.scene-pass,.workflow-stages li,.contact-letter,.about-api{animation:none!important}.marquee-window{overflow-x:auto}.marquee-group[aria-hidden="true"]{display:none}.marquee-toggle{display:none}.scene-pass{opacity:1}#work .professional-card:hover{transform:none}}
 @media print{.tech-marquee,.about-visual,.bug-visual,.contact-visual{display:none}#work .professional-card .project-cover{display:none}#work .professional-card{border:0;box-shadow:none}}
+
+/* BUG_015: integrated repository cards, matching professional project styling. */
+#automation .repository-grid{align-items:stretch;grid-auto-rows:1fr;gap:24px}
+#automation .repo-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:0;box-shadow:0 5px 18px #00000009;transition:transform .2s,box-shadow .2s}
+#automation .repo-card[hidden]{display:none}
+#automation .repo-card:is(:hover,:focus-within){transform:translateY(-3px);border-color:var(--line);box-shadow:0 10px 24px #00000014}
+#automation .repo-card .repo-cover{aspect-ratio:auto;min-height:190px;margin:0;gap:12px;padding:20px;flex-shrink:0}
+#automation .repo-cover .cover-graphic{width:min(80%,310px);margin:0 auto;padding:13px}
+#automation .repo-card:is(:hover,:focus-within) .repo-cover{transform:none;box-shadow:none}
+#automation .repo-card-body{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;padding:24px}
+#automation .repo-card-body .stack{margin-bottom:20px}
+#automation .repo-source{margin-top:auto;display:inline-block}
+@media(max-width:680px){#automation .repo-card-body{padding:20px}#automation .repository-grid{grid-auto-rows:auto}}
+@media(prefers-reduced-motion:reduce){#automation .repo-card{transition:none}#automation .repo-card:is(:hover,:focus-within){transform:none}}
+@media print{#automation .repo-card .repo-cover{display:none}#automation .repo-card{border:0;box-shadow:none}}

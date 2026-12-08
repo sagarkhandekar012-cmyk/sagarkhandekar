@@ -42,6 +42,9 @@ class PagesTests(unittest.TestCase):
             for marker in ('class="tech-marquee"', 'class="panel visual-card bug-visual"', 'class="about-visual"', 'class="contact-visual"', 'class="featured-brand"', 'Open to Work — Preferred Locations', 'Navi Mumbai', 'Pune', 'Hyderabad', 'Bengaluru', 'Chennai', 'class="location-title"', 'class="nav-resume"'):
                 self.assertIn(marker, html)
             self.assertEqual(html.count('class="panel project professional-card"'), 4)
+            self.assertEqual(html.count('class="project-card-body repo-card-body"'), 8)
+            self.assertEqual(html.count('class="repo-source"'), 8)
+            self.assertIn('class="grid projects repository-grid"', html)
             self.assertNotIn("7 service modules", html)
             self.assertNotIn("<span>Service modules</span>", html)
             self.assertNotIn("Built with Python", html)

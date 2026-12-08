@@ -63,10 +63,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const search = get("repo-search");
   if (search) {
     const cards = Array.from(document.querySelectorAll(".repo-card"));
-    search.addEventListener("input", () => {
+    const filterRepositories = () => {
       let count = 0; const query = search.value.trim().toLowerCase();
       cards.forEach(card => { const match = card.textContent.toLowerCase().includes(query); card.hidden = !match; if (match) count++; });
       get("repo-count").textContent = count + " of " + cards.length + " repositories";
-    });
+    };
+    search.addEventListener("input", filterRepositories);
+    filterRepositories();
   }
 });
