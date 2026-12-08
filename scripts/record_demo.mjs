@@ -54,11 +54,16 @@ try {
   await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
   assert.ok(await page.locator(".availability").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=16);
   const siteHeading=page.locator("#skills h2");
-  await siteHeading.scrollIntoViewIfNeeded();
+  await siteHeading.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+  await page.waitForFunction(()=>{const el=document.querySelector("#skills h2");return el.getAnimations().every(a=>a.playState!=="running");});
   await page.waitForFunction(()=>document.getElementById("site-pointer-canvas").width>0);
   const headingText=await siteHeading.textContent();
   const hb=await siteHeading.boundingBox();
-  await page.mouse.move(hb.x+Math.min(72,hb.width/3),hb.y+hb.height/2);
+  await page.mouse.move(hb.x+12,hb.y+hb.height/2);
+  await page.waitForFunction(()=>document.querySelector("#skills h2 .pointer-letter"));
+  const siteGlyph=page.locator("#skills h2 .pointer-letter").nth(1);
+  const sb=await siteGlyph.boundingBox();
+  await page.mouse.move(sb.x+sb.width*.8,sb.y+sb.height*.6);
   await page.waitForFunction(()=>document.querySelector("#skills h2 .pointer-letter"));
   await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x")))>1));
   assert.equal(await siteHeading.textContent(),headingText);
@@ -66,7 +71,8 @@ try {
   await page.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));});
   await page.waitForFunction(()=>!document.documentElement.classList.contains("site-pointer-active"));
   await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));window.dispatchEvent(new Event("focus"));});
-  await page.mouse.move(hb.x+Math.min(80,hb.width/3),hb.y+hb.height*.65);
+  const resumedBox=await siteGlyph.boundingBox();
+  await page.mouse.move(resumedBox.x+resumedBox.width*.2,resumedBox.y+resumedBox.height*.65);
   await page.waitForFunction(()=>document.documentElement.classList.contains("site-pointer-active"));
   await page.waitForFunction(()=>[...document.querySelectorAll("#skills h2 .pointer-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--site-letter-x")))>1));
   console.log("Hero and site pointer effects recover after tab visibility changes.");

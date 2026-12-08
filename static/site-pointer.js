@@ -75,8 +75,20 @@ document.addEventListener("DOMContentLoaded",()=>{
   document.addEventListener("pointermove",onPointer,{passive:true});
   document.documentElement.addEventListener("pointerenter",onPointer,{passive:true});
   document.documentElement.addEventListener("pointerleave",leave);
-  // Scrolling invalidates old hover geometry; the next mouse move reacquires the correct target.
-  window.addEventListener("scroll",()=>{if(active)leave();},{passive:true});
+  // Keep the effect attached to the current viewport position while scrolling.
+  let scrollFrame=0;
+  window.addEventListener("scroll",()=>{
+    if(!active||!allowed()||scrollFrame)return;
+    scrollFrame=requestAnimationFrame(()=>{
+      scrollFrame=0;if(!active||!allowed())return;
+      const target=document.elementFromPoint(x,y);
+      if(!target||target.closest("#hero-interactive")){leave();return;}
+      const candidate=target.closest(headingSelector);
+      current=candidate&&!candidate.closest("a,button,label,input,textarea,select")?candidate:null;
+      if(current)prepare(current).forEach(g=>working.add(g));
+      start();
+    });
+  },{passive:true});
   window.addEventListener("resize",()=>{reset();resize();});
   window.addEventListener("blur",reset);
   const sync=()=>{if(!allowed())reset();};reduce.addEventListener?.("change",sync);fine.addEventListener?.("change",sync);document.addEventListener("visibilitychange",sync);
