@@ -17,6 +17,8 @@ class PagesTests(unittest.TestCase):
                              'href="./"', 'mailto:qa@example.com', 'action="https://example.com/api/contact"',
                              'data-sitekey="public-test-key"'):
                 self.assertIn(expected, html)
+            self.assertIn('<meta name="google-site-verification" content="rpaXVm001MbBVowg_bU04NYDe83bwlF2XAMeZyxvTzQ" />', html)
+            self.assertEqual((out / "google5a429d88a1f95873.html").read_bytes(), b"google-site-verification: google5a429d88a1f95873.html")
             import re
             import json
             import xml.etree.ElementTree as ET

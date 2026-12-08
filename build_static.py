@@ -25,6 +25,7 @@ def build(destination=None):
     shutil.copytree(ROOT / "static", destination / "static", dirs_exist_ok=True)
     shutil.copyfile(ROOT / "resume.pdf", destination / "resume.pdf")
     shutil.copyfile(ROOT / "sitemap.xml", destination / "sitemap.xml")
+    shutil.copyfile(ROOT / "google5a429d88a1f95873.html", destination / "google5a429d88a1f95873.html")
     (destination / ".nojekyll").touch()
     return destination
 
