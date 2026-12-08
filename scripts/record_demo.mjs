@@ -25,6 +25,17 @@ try {
   assert.equal(await crystal.evaluate(el=>el.toDataURL()),pausedImage);
   await page.locator("#crystal-motion").click();
   assert.equal(await page.locator("#crystal-motion").getAttribute("aria-pressed"),"false");
+  await page.locator("#home h1").scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.getElementById("hero-pointer-canvas").width>0);
+  const glyph=page.locator(".hero-letter").nth(2);
+  const gb=await glyph.boundingBox();
+  await page.mouse.move(gb.x+gb.width*.85,gb.y+gb.height*.75);
+  await page.waitForFunction(()=>document.getElementById("hero-interactive").classList.contains("pointer-active"));
+  await page.waitForFunction(()=>[...document.querySelectorAll(".hero-letter")].some(el=>Math.abs(parseFloat(el.style.getPropertyValue("--letter-x")))>1));
+  assert.ok(await page.locator("#hero-pointer-canvas").evaluate(el=>el.getContext("2d").getImageData(0,0,el.width,el.height).data.some((v,i)=>i%4===3&&v>0)));
+  await page.mouse.move(5,5);
+  await page.waitForFunction(()=>!document.getElementById("hero-interactive").classList.contains("pointer-active"));
+  await page.waitForFunction(()=>[...document.querySelectorAll(".hero-letter")].every(el=>Math.abs(parseFloat(el.style.getPropertyValue("--letter-x"))||0)<.1));
   await page.evaluate(()=>window.scrollTo({top:700,behavior:"instant"}));
   assert.ok(await page.locator("header").evaluate(el=>Math.abs(el.getBoundingClientRect().top)<2));
   await page.getByRole("link",{name:"Skills",exact:true}).click();
@@ -161,6 +172,7 @@ try {
   await still.goto(base,{waitUntil:"domcontentloaded"});
   await still.locator(".crystal-stage.canvas-ready").waitFor();
   assert.equal(await still.locator("#crystal-motion").getAttribute("aria-pressed"),"true");
+  assert.equal(await still.locator("#hero-pointer-canvas").evaluate(el=>getComputedStyle(el).display),"none");
   assert.equal(await still.locator(".section-motion-skills .motion-rotate").evaluate(el=>getComputedStyle(el).animationName),"none");
   const stillImage=await still.locator("#qa-crystal").evaluate(el=>el.toDataURL());
   await still.waitForTimeout(160);
