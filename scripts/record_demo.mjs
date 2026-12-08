@@ -12,6 +12,17 @@ try {
   const page=await context.newPage();
   await page.goto(base,{waitUntil:"domcontentloaded"});
   await page.locator("#home h1").waitFor();
+  await page.locator(".crystal-stage.canvas-ready").waitFor();
+  const crystal=page.locator("#qa-crystal");
+  const imageBefore=await crystal.evaluate(el=>el.toDataURL());
+  await page.waitForFunction(previous=>document.getElementById("qa-crystal").toDataURL()!==previous,imageBefore);
+  await page.locator("#crystal-motion").click();
+  assert.equal(await page.locator("html").evaluate(el=>el.classList.contains("motion-paused")),true);
+  const pausedImage=await crystal.evaluate(el=>el.toDataURL());
+  await page.waitForTimeout(160);
+  assert.equal(await crystal.evaluate(el=>el.toDataURL()),pausedImage);
+  await page.locator("#crystal-motion").click();
+  assert.equal(await page.locator("#crystal-motion").getAttribute("aria-pressed"),"false");
   await page.evaluate(()=>window.scrollTo({top:700,behavior:"instant"}));
   assert.ok(await page.locator("header").evaluate(el=>Math.abs(el.getBoundingClientRect().top)<2));
   await page.getByRole("link",{name:"Skills",exact:true}).click();
@@ -100,6 +111,8 @@ try {
   await mobile.route("**/*",route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
   const phone=await mobile.newPage();
   await phone.goto(base,{waitUntil:"domcontentloaded"});
+  await phone.locator(".crystal-stage.canvas-ready").waitFor();
+  assert.ok(await phone.locator("#qa-crystal").isVisible());
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+91");
   await phone.locator("#contact-country_code").selectOption({label:"Australia (+61)"});
   assert.equal(await phone.locator("#contact-country_code").inputValue(),"+61");
@@ -120,5 +133,15 @@ try {
   await phone.evaluate(()=>window.scrollTo({top:700,behavior:"instant"}));
   assert.ok(await phone.locator("header").evaluate(el=>Math.abs(el.getBoundingClientRect().top)<2));
   await mobile.close();
+  const reduced=await browser.newContext({reducedMotion:"reduce"});
+  await reduced.route("**/*",route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+  const still=await reduced.newPage();
+  await still.goto(base,{waitUntil:"domcontentloaded"});
+  await still.locator(".crystal-stage.canvas-ready").waitFor();
+  assert.equal(await still.locator("#crystal-motion").getAttribute("aria-pressed"),"true");
+  const stillImage=await still.locator("#qa-crystal").evaluate(el=>el.toDataURL());
+  await still.waitForTimeout(160);
+  assert.equal(await still.locator("#qa-crystal").evaluate(el=>el.toDataURL()),stillImage);
+  await reduced.close();
   console.log("Recorded real Chromium QA Lab run (5/5), mobile viewport and theme toggle checks passed.");
 } finally {if(context)await context.close();await browser.close();}

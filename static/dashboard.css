@@ -78,3 +78,31 @@ html[data-color-mode="dark"] .navlinks a[aria-current="location"]{color:#6de5ce;
 @media(max-width:680px){#automation .repo-card-body{padding:20px}#automation .repository-grid{grid-auto-rows:auto}}
 @media(prefers-reduced-motion:reduce){#automation .repo-card{transition:none}#automation .repo-card:is(:hover,:focus-within){transform:none}}
 @media print{#automation .repo-card .repo-cover{display:none}#automation .repo-card{border:0;box-shadow:none}}
+
+/* Motion design — sample-inspired, lightweight, no external dependencies. */
+.reading-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:35;pointer-events:none}.reading-progress span{display:block;height:100%;background:linear-gradient(90deg,#009379,#6de5ce,#ff6250);width:100%;transform:scaleX(0);transform-origin:left}
+.crystal-art.hero-art{padding:0 0 27px;min-height:0;display:block;isolation:isolate}
+.crystal-stage{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:430px;aspect-ratio:1/1.02;overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 50% 45%,#25343a 0%,#141b21 48%,#101317 85%);color:#e7f4f0;border:1px solid #344348;box-shadow:0 20px 50px #182b3024}
+.crystal-stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#a4dfd509 1px,transparent 1px),linear-gradient(90deg,#a4dfd509 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse,#000 25%,transparent 75%);pointer-events:none}
+.crystal-top,.crystal-bottom{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;font:500 14px/1.4 system-ui,sans-serif;letter-spacing:.04em;color:#c3d5d4}
+.crystal-top i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6de5ce;box-shadow:0 0 14px #6de5ce;margin-right:6px;vertical-align:1px}
+.crystal-viewport{position:relative;flex:1;min-height:270px;isolation:isolate}
+.crystal-viewport canvas,.crystal-fallback{position:absolute;inset:0;width:100%;height:100%;display:block}
+.crystal-fallback{padding:10% 15%;opacity:.9}
+#qa-crystal{opacity:0;transition:opacity .4s}.crystal-stage.canvas-ready #qa-crystal{opacity:1}.crystal-stage.canvas-ready .crystal-fallback{visibility:hidden}
+.crystal-wordmark{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#eefcf9;font:600 clamp(20px,3vw,36px)/1.05 system-ui,sans-serif;letter-spacing:.13em;text-shadow:0 2px 12px #030607,0 0 24px #030607;mix-blend-mode:screen}
+.crystal-wordmark span:nth-child(2){color:#9ef0d8}.crystal-bottom{border-top:1px solid #ffffff17}.crystal-motion{background:#ffffff0d;border:1px solid #6b8280;color:#e7f4f0;padding:7px 10px;font:600 14px/1.3 system-ui;cursor:pointer;white-space:nowrap}.crystal-motion:hover,.crystal-motion:focus-visible{background:#31514c}.crystal-art .art-caption{margin:0;right:0;bottom:0}
+html[data-color-mode="dark"] .crystal-stage{border-color:#456460;box-shadow:0 20px 50px #0006}
+@keyframes hero-arrive{from{opacity:.25;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.motion-enhanced .hero-copy>*{animation:hero-arrive .65s cubic-bezier(.2,.75,.2,1) both}
+.motion-enhanced .hero-copy>*:nth-child(2){animation-delay:.08s}.motion-enhanced .hero-copy>*:nth-child(3){animation-delay:.16s}.motion-enhanced .hero-copy>*:nth-child(4){animation-delay:.24s}.motion-enhanced .hero-copy>*:nth-child(5){animation-delay:.32s}
+.motion-enhanced .crystal-stage{animation:hero-arrive .85s ease-out both}
+@keyframes reveal-on-scroll{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.motion-enhanced .motion-revealed{animation:reveal-on-scroll .65s cubic-bezier(.2,.75,.2,1) both}
+@keyframes availability-glow{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:0 0 11px #00937980}}
+.motion-enhanced .availability span{animation:availability-glow 2.5s ease-in-out infinite}
+html.motion-paused *,html.motion-paused *:before,html.motion-paused *:after{animation-play-state:paused!important}
+html.motion-paused .motion-revealed,html.motion-paused .hero-copy>*,html.motion-paused .crystal-stage{animation:none!important;opacity:1;transform:none}
+@media(max-width:680px){.crystal-stage{min-height:350px;aspect-ratio:1/1.15}.crystal-top,.crystal-bottom{padding:13px 12px;font-size:13px}.crystal-viewport{min-height:235px}.crystal-hint{max-width:60%}.crystal-art .art-caption{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.motion-enhanced .hero-copy>*,.motion-enhanced .crystal-stage,.motion-enhanced .motion-revealed,.motion-enhanced .availability span{animation:none!important;opacity:1;transform:none}.reading-progress{display:none}#qa-crystal{transition:none}}
+@media print{.crystal-art.hero-art,.reading-progress{display:none!important}}
