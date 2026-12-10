@@ -29,3 +29,7 @@ Only public project summaries are displayed. Contact messages are sent to Brevo,
 ## Public portfolio assets
 
 The static build copies the uploaded public resume.pdf byte-for-byte to the published site. The same-origin download link suggests Sagar_Khandekar_Resume.pdf; Flask serves the exact file as an attachment. The external demo API practice card and collection download are excluded from the portfolio. The Pages workflow runs a local Chromium smoke test and records a WebM demo. The recording contains only the public portfolio and never sends an email. Theme preference is saved locally in the visitor's browser. The three excluded samples (bug report, test case table and bug hunt) are not added.
+
+## Search engine optimization
+
+The published homepage has a single canonical URL, a descriptive title and description, ProfilePage/Person structured data, Open Graph and Twitter metadata, and a sitemap. SEO regression tests check the actual static output. Submit https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/sitemap.xml in Google Search Console under the existing URL-prefix property and inspect the canonical homepage URL. The verification token/file are preserved. A project Pages site is served below the origin root; robots.txt would need to be served at https://sagarkhandekar012-cmyk.github.io/robots.txt, not inside this project, so no ineffective nested robots file is created. Search indexing and rankings are not guaranteed. Keep sitemap lastmod accurate to meaningful changes in content or metadata.

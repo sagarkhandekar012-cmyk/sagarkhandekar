@@ -47,6 +47,9 @@ class PagesTests(unittest.TestCase):
             self.assertEqual(seo["mainEntity"]["@type"], "Person")
             self.assertEqual(seo["mainEntity"]["name"], "Sagar Rajaram Khandekar")
             self.assertEqual(seo["mainEntity"]["jobTitle"], "Software Tester")
+            self.assertEqual(seo["mainEntity"]["homeLocation"]["name"], "Mumbai")
+            self.assertEqual(seo["mainEntity"]["worksFor"]["name"], "WDI Pvt. Ltd.")
+            self.assertEqual(seo["inLanguage"], "en")
             self.assertIn("QA Engineer", seo["name"])
             for term in ("Manual testing", "API testing", "Automation testing", "Playwright MCP", "Selenium WebDriver", "CI/CD"):
                 self.assertIn(term, seo["mainEntity"]["knowsAbout"])
@@ -58,7 +61,7 @@ class PagesTests(unittest.TestCase):
             self.assertGreater(html.index('id="collaboration"'), html.index('id="contact"'))
             self.assertEqual(seo["url"], "https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/")
             self.assertIn('<meta name="robots" content="index, follow, max-image-preview:large">', html)
-            self.assertIn('<title>Sagar Rajaram Khandekar | Software Tester &amp; QA Engineer Portfolio</title>', html)
+            self.assertIn('<title>Sagar Rajaram Khandekar | Software Tester &amp; QA Engineer, Mumbai</title>', html)
             self.assertEqual(ET.parse(out / "sitemap.xml").findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")[0].text, "https://sagarkhandekar012-cmyk.github.io/sagarkhandekar/")
             labels = re.findall(r'<section[^>]*id="[^"]+"[^>]*>\s*<p class="eyebrow">(\d{2}) / ', html)
             self.assertEqual(labels, [f"{i:02d}" for i in range(1, 13)])
